@@ -1,0 +1,11 @@
+* text=auto
+*.go text eol=lf
+*.md text eol=lf
+*.svg text eol=lf
+*.html text eol=lf
+*.dll binary
+*.ico binary
+*.syso binary
+*.png binary
+resources/ocr/* -text
+resources/war-thunder-*.txt -text

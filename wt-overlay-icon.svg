@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+ <title>空频 Airlink</title>
+ <rect x="6" y="6" width="244" height="244" rx="56" fill="#13151B"/>
+ <g transform="rotate(30 128 128)" stroke="#F9FAFF" fill="none" stroke-linecap="round" stroke-width="23">
+  <path d="M57 104V183 M199 73V152"/>
+  <path d="M103 64 C103 94 153 92 153 128 C153 164 103 166 103 218"/>
+  <path stroke="#13151B" stroke-width="35" d="M153 38 C153 90 103 92 103 128 C103 164 153 162 153 192"/>
+  <path d="M153 38 C153 90 103 92 103 128 C103 164 153 162 153 192"/>
+  <path stroke="#13151B" stroke-width="35" stroke-linecap="butt" d="M153 128 C153 164 103 166 103 218"/>
+  <path d="M153 128 C153 164 103 166 103 218"/>
+ </g>
+</svg>

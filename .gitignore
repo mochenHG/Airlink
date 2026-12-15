@@ -1,0 +1,37 @@
+# Local user data and test profiles
+/local/
+/settings.json
+/portable.txt
+/WebView2/
+/profile/
+/wallpapers/
+*.gguf
+*.part
+*.log
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# Build and verification output
+/build/
+/dist/
+/selftest_out/
+*.exe
+*.test
+*.out
+*.zip
+*.tmp
+*.pdb
+*.bak
+coverage.*
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# These are build inputs, not downloads from a user's profile.
+!rsrc_windows_amd64.syso
+!resources/ocr/onnxruntime.dll
+!resources/ocr/onnxruntime_providers_shared.dll

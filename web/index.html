@@ -1,0 +1,1870 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>空频 Airlink</title>
+<style>
+@font-face { font-family:OverlayPing; src:local("PingFang SC Regular"),local("苹方 常规"); font-weight:400 }
+@font-face { font-family:OverlayPing; src:local("PingFang SC Medium"),local("苹方 中等"); font-weight:500 }
+@font-face { font-family:OverlayPing; src:local("PingFang SC Bold"),local("苹方 粗体"); font-weight:600 800 }
+:root {
+  --paper:#f2f5f8; --card:#fff; --ink:#192333; --sub:#536781; --line:#e5ebf2; --edge:#d9e2ee;
+  --red:#d9353a; --hot:var(--action-hover); --tint:color-mix(in srgb,var(--red) 9%,white); --green:#169861; --gold:#dd8b12;
+  --font:OverlayPing,"PingFang SC","Microsoft YaHei UI","Yu Gothic UI","Segoe UI",sans-serif;
+  --title:var(--font);
+  --mono:var(--font); --label:168px;
+  --shadow:0 2px 14px #1225420a; --ease:cubic-bezier(.2,.7,.2,1); --fast:120ms; --regular:200ms;
+  --signal:var(--red); --action-hover:color-mix(in srgb,var(--red) 88%,black);
+  --hover:#f5f8fc; --hover-edge:#c3d1e4; --rail:#d1dbe7; --switch-off:#a1b0c2; --base:var(--card);
+  --frost:color-mix(in srgb,var(--card) 95%,transparent);
+  --hero-mask:linear-gradient(90deg,#fffffff5,#ffffffd9 30%,transparent 75%);
+}
+:root.dark {
+  color-scheme:dark;
+  --paper:#111820; --card:#1c252f; --ink:#edf3fa; --sub:#afc0d2; --line:#33414f; --edge:#495d70;
+  --hover:#2d3d4d; --hover-edge:#7389a0; --rail:#475b70; --switch-off:#5c7187; --base:#151e28;
+  --green:#55d2a1; --gold:#ffc271; --shadow:0 4px 16px #050a1029;
+  --signal:var(--bright,#ff979b); --hot:var(--signal); --tint:color-mix(in srgb,var(--signal) 12%,var(--card));
+  --action-hover:color-mix(in srgb,var(--red) 90%,black);
+  --hero-mask:linear-gradient(90deg,#101822f5,#111a26d9 30%,#101b290a 80%);
+}
+:root[lang=en] { --label:200px }
+* { box-sizing:border-box }
+html,body,#app { height:100%; margin:0; overflow:hidden }
+body { color:var(--ink); background:var(--paper); font:13px/1.45 var(--font); font-variant-numeric:tabular-nums; user-select:none; -webkit-font-smoothing:antialiased }
+h1,h2,h3,p { margin:0 }
+h1 { font:600 27px/1.25 var(--title); letter-spacing:-.45px }
+h2 { font:600 16px/24px var(--title) }
+h3 { font:600 13px/20px var(--font) }
+small,.hint { font:12px/1.45 var(--font); color:var(--sub) }
+[hidden] { display:none!important }
+button,input,textarea { font:inherit; color:inherit; background:var(--card); border-radius:8px; border:1px solid var(--edge); padding:0 10px; min-width:0; height:36px; transition:background-color var(--fast),color var(--fast),border-color var(--fast),box-shadow var(--fast),transform var(--fast) }
+button,input[type=checkbox],input[type=range],input[type=color] { cursor:pointer }
+button { padding:0 16px; white-space:nowrap }
+button:hover { background:var(--hover); border-color:var(--hover-edge) }
+button:active { transform:scale(.97) }
+button:disabled { background:var(--paper); color:var(--sub); box-shadow:none; border-color:var(--line); cursor:default; transform:none }
+button.primary { background:var(--red); border-color:transparent; color:white; font-weight:600 }
+.primary:hover { background:var(--action-hover); box-shadow:0 3px 12px color-mix(in srgb,var(--red) 18%,transparent) }
+.primary:active { background:color-mix(in srgb,var(--red) 75%,black) }
+button.ghost { padding-inline:8px; color:var(--signal); border-color:transparent; background:transparent }
+.ghost:hover { background:var(--tint) }
+button:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible { outline:2px solid var(--signal); outline-offset:2px }
+input,textarea { user-select:text }
+input:not([type=checkbox],[type=radio],[type=range],[type=color]):focus,textarea:focus,.picker:focus-visible,.picker[aria-expanded=true] { outline:none; border-color:var(--signal); box-shadow:0 0 0 3px var(--tint) }
+input::placeholder,textarea::placeholder { color:#61748d }
+input[type=number] { width:120px }
+input[type=color] { border:none; padding:0; height:22px; width:22px; background:none }
+input[type=color]::-webkit-color-swatch-wrapper { padding:0 }
+input[type=color]::-webkit-color-swatch { border-radius:5px; border:1px solid var(--line) }
+input[type=range] { appearance:none; width:240px; max-width:80%; border:none; background:none; padding:0; margin:0 }
+input[type=range]::-webkit-slider-runnable-track { background:linear-gradient(to right,var(--signal) var(--pos),var(--rail) var(--pos)); height:4px; border-radius:4px }
+input[type=range]::-webkit-slider-thumb { appearance:none; background:#fff; border:2px solid var(--red); width:16px; height:16px; border-radius:50%; margin-top:-6px; transition:box-shadow var(--fast) }
+input[type=range]:hover::-webkit-slider-thumb { box-shadow:0 0 0 5px var(--tint) }
+output { font-size:12px; color:var(--sub) }
+.switch { display:inline-flex; align-items:center; gap:8px; min-height:32px; cursor:pointer; width:fit-content }
+.switch input { appearance:none; padding:0; margin:0; border:0; flex:none; width:36px; height:20px; background:var(--switch-off); border-radius:12px; transition:background-color var(--regular) }
+.switch input:checked { background:var(--red) }
+.switch input:before { display:block; content:""; background:white; border-radius:50%; height:14px; width:14px; margin:3px; box-shadow:0 1px 2px #14213133; transition:transform var(--regular) cubic-bezier(.27,1.45,.45,1) }
+.switch input:checked:before { transform:translateX(16px) }
+.picker { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 13px 0 10px; text-align:left; width:min(240px,100%) }
+.picker span { overflow:hidden; text-overflow:ellipsis }
+.picker:hover:not(:focus-visible)[aria-expanded=false] { background:var(--card); border-color:#a8b9cf }
+.picker:active { transform:none }
+.picker:after { content:""; width:6px; height:6px; flex:none; border:solid var(--sub); border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); transition:transform 160ms var(--ease),border-color 160ms }
+.picker[aria-expanded=true]:after { transform:translateY(2px) rotate(225deg); border-color:var(--hot) }
+/* Outside the scrolling cards so neither their clip nor their entry transforms affect the menu. */
+#choices {
+  position:fixed; z-index:10; padding:4px; border:1px solid var(--edge); border-radius:11px;
+  background:var(--card); box-shadow:0 3px 6px #16294108,0 10px 26px #1629411a;
+  overflow:auto; overscroll-behavior:contain; visibility:hidden; pointer-events:none;
+  transform-origin:top center; opacity:0; transform:translateY(-4px) scale(.97);
+  transition:opacity 100ms ease-in,transform 100ms ease-in,visibility 0s 100ms;
+}
+#choices.above { transform-origin:bottom center; transform:translateY(4px) scale(.97) }
+#choices.open { visibility:visible; pointer-events:auto; opacity:1; transform:none;
+  transition:opacity 160ms var(--ease),transform 160ms var(--ease),visibility 0s }
+#choices [role=option] { display:flex; align-items:center; gap:10px; padding:6px 10px; min-height:32px; border-radius:7px; cursor:pointer; overflow-wrap:anywhere; transition:background-color var(--fast) }
+#choices [role=option]+[role=option] { margin-top:2px }
+#choices .active { background:var(--paper) }
+#choices [aria-selected=true] { color:var(--hot); background:var(--tint); font-weight:600 }
+#choices [aria-selected=true].active { background:color-mix(in srgb,var(--signal) 14%,var(--card)) }
+#choices [role=option]:after { content:""; flex:none; margin-left:auto; width:5px; height:10px; border:solid transparent; border-width:0 2px 2px 0; transform:translate(-2px,-1px) rotate(45deg) }
+#choices [aria-selected=true]:after { border-color:currentColor }
+textarea { resize:vertical; padding:8px 10px; min-height:84px; width:100%; vertical-align:top }
+.row { display:flex; align-items:center; gap:8px }
+.flex { flex:1; min-width:0 }
+.wrap { flex-wrap:wrap }
+.card { background:var(--card); border:1px solid var(--line); border-radius:15px; box-shadow:var(--shadow) }
+.success { color:var(--green) }
+.error { color:#bf242c }
+::-webkit-scrollbar { width:10px; height:10px }
+::-webkit-scrollbar-thumb { background-color:#6f809780; border:3px solid transparent; background-clip:padding-box; border-radius:10px }
+::-webkit-scrollbar-thumb:hover { border-width:1px; background-color:#6f8097b3 }
+::-webkit-scrollbar-corner { background:transparent }
+
+/* The same alpine panorama is cropped into the navigation rail. */
+.panorama { width:100%; height:100%; position:absolute; left:0; top:0; pointer-events:none; z-index:0 }
+.home { height:100%; overflow:auto }
+.home-inner { max-width:1120px; min-height:100%; margin:auto; display:flex; flex-direction:column; padding:8px 24px 14px; gap:16px }
+.hero { isolation:isolate; border-radius:16px; position:relative; overflow:hidden; display:flex; align-items:center; gap:16px; padding:0 24px; height:clamp(116px,23vh,196px); flex-shrink:0 }
+.hero img,.hero div { position:relative; z-index:1 }
+.hero img { width:48px; height:48px }
+.hero p { margin-top:3px }
+.theme-button { position:absolute; right:12px; top:12px; z-index:2; width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:var(--frost); border-color:var(--line); color:var(--ink); padding:0; box-shadow:var(--shadow) }
+.theme-button svg { width:18px; height:18px; grid-area:1/1; transition:transform 240ms var(--ease),opacity 160ms }
+.theme-button .sun,.dark .theme-button .moon { opacity:0; transform:scale(.6) rotate(-45deg) }
+.dark .theme-button .sun { opacity:1; transform:none }
+.status { padding:16px 23px 14px; flex:1; display:flex; flex-direction:column }
+.guide { display:grid; position:relative; grid-template-columns:26px minmax(104px,1fr) minmax(287px,53%); align-items:center; gap:12px; flex:1; min-height:54px }
+.guide .number { position:relative; display:grid; place-items:center; background:var(--tint); border-radius:50%; color:var(--hot); font:600 13px var(--title); height:26px }
+.guide:not(.last):before { content:""; width:1px; background:var(--edge); height:calc(100% - 32px); position:absolute; top:calc(50% + 16px); left:12.5px }
+.guide h3 { font-size:14px }
+.guide .picker { flex:1; width:0 }
+.guide .timing { flex-wrap:nowrap }
+.guide .timing label { min-width:0; flex:1; padding:6px 8px; justify-content:center; font-size:12px; gap:6px }
+.guide .hotkey { min-width:0; flex:1; font-weight:600; line-height:1.1; padding:6px }
+.guide small:nth-of-type(2) { margin-left:10px }
+#homeBilling { color:var(--sub); font-size:12px; text-align:right }
+#homeBilling:empty { display:none }
+.home-rule { border:0; border-top:1px solid var(--line); margin:10px 0 6px; width:100%; flex:none }
+#terms .switch { margin-left:4px; gap:0 }
+.home .stat { border-bottom:0; min-height:31px }
+.home .stat b { font-weight:500 }
+@media(max-width:570px) {
+ .guide { grid-template-columns:26px minmax(0,1fr); gap:6px 12px; margin-bottom:12px }
+ .guide>.guide-control { grid-column:1/-1 }
+ .guide:not(.last):before { display:none }
+ .guide .timing { flex-wrap:wrap }
+ .guide .timing label { flex-basis:100px }
+}
+.stat { min-height:33px; flex:1; border-bottom:1px solid var(--line); font-size:12px; color:var(--sub); gap:8px }
+.stat:last-child { border:0 }
+.stat b { font-size:13px; color:var(--ink); font-weight:600; text-align:right; overflow-wrap:anywhere; margin-left:auto; max-width:65% }
+.dot { border-radius:50%; width:8px; height:8px; background:var(--green); display:block; flex:none }
+.dot.idle { background:var(--sub) }
+.wait { background:#efa220 }
+.breath { animation:breathe 1.6s ease-in-out infinite alternate }
+.home-actions { margin-top:6px; justify-content:flex-end }
+.home-actions .switch { margin-right:auto }
+
+/* Settings */
+.settings { display:grid; grid-template-columns:200px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; height:100% }
+nav { background:var(--card); border-right:1px solid var(--line); padding:16px 12px; position:relative; overflow:auto }
+nav .panorama { top:auto; bottom:0; height:96px; mask-image:linear-gradient(transparent,#000 43%) }
+nav button { display:block; color:var(--sub); text-align:left; position:relative; width:100%; background:transparent; border:none; padding:0 8px 0 16px }
+nav [aria-current=true] { background:transparent; font-weight:600; color:var(--signal) }
+#indicator { height:36px; background:var(--tint); border-radius:8px; overflow:hidden; position:absolute; top:16px; left:12px; right:12px; transition:transform 240ms var(--ease) }
+#indicator:before { content:""; display:block; width:3px; border-radius:4px; height:20px; margin-top:8px; background:var(--red) }
+.num { font-size:12px; margin-right:8px }
+.scroller { min-width:0; overflow:auto; padding:16px 16px 0 24px; scroll-padding-top:16px }
+.section { padding:24px; margin:0 auto 16px; max-width:1120px; scroll-margin:0 }
+.section h2 { margin-bottom:14px }
+.section .num { color:var(--sub); margin-right:10px }
+.field { display:grid; grid-template-columns:var(--label) minmax(0,1fr); align-items:start; margin:8px 0 }
+.caption { padding:8px 8px 0 0 }
+.control { min-width:0 }
+.control>input:not([type=number],.wide) { width:min(240px,100%) }
+.control input,.control button { max-width:100% }
+.control .wide { width:100% }
+.control .hint { display:block; margin-top:5px; max-width:60em; line-height:1.5; overflow-wrap:anywhere }
+.control .switch { display:flex; min-height:36px }
+.fold { margin:12px 0; border-top:1px solid var(--line) }
+.fold summary { display:flex; gap:12px; align-items:center; min-height:42px; list-style:none; color:var(--ink); cursor:pointer; font-weight:600; border-radius:6px }
+.fold summary:after { content:""; width:6px; height:6px; border:solid var(--sub); border-width:0 1.5px 1.5px 0; margin:0 10px 0 auto; transform:rotate(45deg); transition:transform 160ms var(--ease) }
+.fold summary:hover { color:var(--hot) }
+.fold summary:focus-visible { outline:2px solid var(--red); outline-offset:2px }
+.fold[open] summary:after { transform:rotate(225deg) }
+/* The card itself and the sticky preview never clip. Only the folding
+   content gets a grid track, so dynamic options and wrapping need no
+   guessed height or per-frame JavaScript measurements. */
+.fold summary { transition:color var(--fast) }
+.fold summary:after { transition:transform 220ms var(--ease) }
+.fold-body,.slide-body { min-height:0; overflow:clip; overflow-clip-margin:4px }
+.fold-body,.slide-body { transition:opacity 170ms var(--ease),transform 230ms var(--ease) }
+.fold:not([open])>.fold-body,.slide[hidden]>.slide-body { opacity:0; transform:translateY(-7px); pointer-events:none }
+.fold::details-content {
+  display:grid; grid-template-rows:0fr;
+  transition:grid-template-rows 250ms var(--ease),content-visibility 250ms allow-discrete;
+}
+.fold[open]::details-content { grid-template-rows:1fr }
+.slide {
+  display:grid; grid-template-rows:1fr;
+  transition:grid-template-rows 230ms var(--ease),display 230ms allow-discrete;
+}
+.slide[hidden] { grid-template-rows:0fr; pointer-events:none }
+@starting-style {
+  .slide:not([hidden]) { grid-template-rows:0fr }
+  .slide:not([hidden])>.slide-body { opacity:0; transform:translateY(-7px) }
+}
+#cloud>.slide-body:before { display:block; content:""; height:1px; background:var(--line); margin:12px 0 16px }
+.mounting :is(.slide,.slide-body,#indicator) { transition:none!important }
+.mounting :is(.toolbar,#downloadStatus,#routeInfo,#timingInfo,#latency) { animation:none!important }
+.fold.instant::details-content,.fold.instant>.fold-body,html.still .fold::details-content { transition:none }
+.scroller { overflow-anchor:none }
+:root { --page-duration:190ms }
+::view-transition-group(root) { animation-duration:var(--page-duration) }
+::view-transition-old(root),::view-transition-new(root) {
+  animation-duration:var(--page-duration); animation-timing-function:var(--ease);
+  animation-fill-mode:both; mix-blend-mode:plus-lighter;
+}
+::view-transition-old(root) { animation-name:page-out }
+::view-transition-new(root) { animation-name:page-in }
+@keyframes page-out { to { opacity:0 } }
+@keyframes page-in { from { opacity:0 } }
+@media(prefers-reduced-motion:reduce) {
+  .fold::details-content { transition:none!important }
+  :root { --page-duration:0s }
+}
+button,input,textarea { transition-timing-function:var(--ease) }
+.gloss-row,.guide .number { transition:background-color 160ms,color 160ms,border-color 160ms }
+.timing label:active { transform:scale(.985) }
+.timing label { transition:background-color 160ms,color 160ms,border-color 160ms,transform var(--fast) }
+.switch input,.color-dot { transition:background-color 180ms,transform var(--fast),box-shadow 160ms }
+.color-dot:hover { transform:scale(1.1) }
+.gloss-row:hover .delete,.gloss-row:focus-within .delete { transform:none }
+.delete { transform:scale(.83); transition:transform 160ms,opacity 160ms,background-color 160ms,color 160ms }
+#testStatus:not(:empty),#downloadStatus:not(:empty),#feedback:not(:empty),#noResults:not([hidden]),#routeInfo:not(:empty),#timingInfo:not(:empty),#homeBilling:not(:empty),#latency,.image-actions button.ghost:not([hidden]),.search button:not([hidden]) { animation:enter 160ms var(--ease) }
+.preview-pin { position:sticky; top:-16px; z-index:2; background:var(--card); padding-block:8px; margin:0; box-shadow:0 8px 8px -8px #1b385c1c }
+#routeInfo:empty,#timingInfo:empty,#forwardInfo:empty { display:none }
+#routeInfo { margin-top:8px; line-height:1.5 }
+.timing { display:flex; flex-wrap:wrap; gap:8px }
+.timing label { display:flex; align-items:center; gap:8px; flex:1 1 140px; min-height:36px; padding:6px 12px; border:1px solid var(--edge); border-radius:8px; cursor:pointer; transition:background-color var(--fast),border-color var(--fast) }
+.timing input { width:14px; height:14px; margin:0; padding:0; flex:none; accent-color:var(--red); cursor:pointer }
+.timing label:hover { background:var(--paper); border-color:var(--sub) }
+.timing label:has(:checked) { color:var(--hot); background:var(--tint); border-color:var(--red); font-weight:600 }
+.timing label:has(:focus-visible) { outline:2px solid var(--red); outline-offset:2px }
+.mono { font:12px var(--mono) }
+.capture { color:var(--red); border-color:var(--red); background:var(--tint) }
+.hotkey { min-width:120px; white-space:normal; height:auto; min-height:36px }
+#testStatus:empty,#downloadStatus:empty { display:none }
+#meter { min-width:100px; flex:1 }
+.track { height:6px; border-radius:8px; background:var(--line); overflow:hidden }
+#fill { height:100%; transform-origin:left; background:var(--red); transition:transform var(--regular); overflow:hidden }
+#fill:after { content:""; display:block; background:linear-gradient(90deg,transparent,#fff9,transparent); height:100%; animation:scan 1.2s linear infinite }
+.preview-pin { display:grid; grid-template-columns:minmax(0,1.26fr) minmax(0,1fr); gap:12px; padding-block:8px 12px }
+.preview-pin .preview-pane { min-width:0; display:flex; flex-direction:column; gap:6px }
+.preview-title { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--sub); font-size:12px }
+.preview-title strong { font-weight:500; color:var(--ink) }
+.preview-surface { position:relative; flex:1; min-height:174px; padding:8px; border-radius:14px; overflow:hidden; display:flex; align-items:center; isolation:isolate; background:var(--desk) }
+.preview-surface .panorama { z-index:-1; width:190%; left:auto; right:0 }
+.custom-desk .preview-surface .panorama { display:none }
+.custom-wallpaper .preview-surface:before { content:""; position:absolute; inset:0; z-index:-1; background:var(--wall) center/cover no-repeat; opacity:var(--wall-mix); pointer-events:none }
+#preview { max-height:clamp(174px,34vh,250px); overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; display:block; flex:1 1 auto }
+#sample { width:100%; min-height:158px; display:flex; flex-direction:column; position:relative; overflow:hidden; border-style:solid; overflow-wrap:anywhere; transition:color 120ms,border-color 120ms }
+#sample:before { transition:background-color 150ms }
+#inputSample { position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:12px; width:100%; min-height:144px; background:#18181b center/cover; border-radius:10px; border:1px solid #45454b; color:white; font-size:12px; cursor:default; transition:opacity 90ms linear }
+#inputSample b { font-size:13px; font-weight:600 }
+#inputSample small { color:#bac8d9; font-size:11px; min-width:0; overflow-wrap:anywhere }
+#inputSample .row { justify-content:space-between; gap:6px; flex-wrap:wrap }
+#inputSample .example { padding:8px 10px; border:1px solid #4a5870; border-radius:8px; background:#243146; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+#inputSample .action { border-radius:7px; padding:6px 10px; background:#303640; white-space:nowrap; font-size:12px }
+#inputSample .send { background:var(--red) }
+#inputSample .row:last-child { justify-content:flex-end }
+#inputSample .row:last-child small { margin-right:auto; flex:1; line-height:1.3; min-width:56px }
+#inputSample .row:last-child > small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+.preview-surface:has(#inputSample) { transition:box-shadow 180ms }
+#section5:has([id="behavior.inputOpacity"]:is(:active,:focus)) .preview-surface:has(#inputSample) { box-shadow:0 0 0 3px var(--tint),0 0 0 1px var(--red) }
+@media(max-width:800px),(max-height:600px){
+  .preview-pin { gap:8px; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) }
+  .preview-surface { padding:5px; min-height:140px }
+  #preview { max-height:180px }
+  #sample { min-height:128px }
+  #inputSample { min-height:124px; padding:8px; gap:6px }
+  #inputSample .row:first-child small,#inputSample .row:last-child small { display:none }
+  #inputSample b { font-size:12px }
+}
+@media(max-width:510px),(max-height:430px){
+  .preview-pin { position:static; grid-template-columns:1fr }
+}
+.messages { display:flex; flex-direction:column; gap:5px; flex:1 0 auto; justify-content:center }
+.msg { line-height:1.4; min-height:23px }
+.channel { padding-left:8px; border-left:2px solid #65b5ff; --player:#afd8ff; --badge:#214977 }
+.channel.enemy { border-color:#ff6066; --player:#ffb9b9; --badge:#762e38 }
+.msg b { color:var(--player); font-size:min(1em,15px); font-family:var(--font); font-weight:600; margin:0 8px }
+.msg span { color:var(--player); background:var(--badge); font-size:11px; font-family:var(--font); font-weight:600; display:inline-block; line-height:18px; padding-inline:8px; border-radius:9px; vertical-align:middle }
+.msg.radio { opacity:.55 }
+.msg small { display:block; color:inherit; opacity:.7 }
+#latency { text-align:right; font-size:11px; color:#bdc9dc }
+.footer { grid-column:1/-1; display:flex; align-items:center; justify-content:flex-end; gap:8px }
+.settings .footer { background:var(--card); border-top:1px solid var(--line); padding:12px 24px }
+.footer button { width:120px }
+.footer p { margin-right:auto; overflow:auto; max-height:48px; overflow-wrap:anywhere }
+
+/* Glossary */
+.glossary { height:100%; padding:14px 24px 16px; display:flex; flex-direction:column; gap:16px; overflow:auto }
+.heading { justify-content:space-between }
+.heading + p { margin-top:5px }
+#count { background:#e7edf3; color:var(--sub); font-weight:600; font-size:12px; border-radius:24px; padding:5px 16px; transition:background-color var(--regular),color var(--regular) }
+.search { position:relative; min-width:140px }
+.search input { width:100%; padding-left:31px; padding-right:30px }
+.search svg { position:absolute; left:8px; top:10px; color:var(--sub) }
+.search button { position:absolute; right:0; top:0; color:var(--sub); font-size:18px }
+#confirm:not([hidden]),.toolbar:not([hidden]) { animation:enter 160ms var(--ease) }
+#batch { margin-top:-16px }
+#batch>.slide-body>:first-child { margin-top:16px }
+#batch textarea { margin:6px 0; resize:none; height:88px }
+#batch .row { justify-content:flex-end }
+.table { padding:7px; flex:1; min-height:126px; display:flex; flex-direction:column; overflow:hidden }
+.gloss-row { display:grid; grid-template-columns:minmax(0,33fr) minmax(0,36fr) minmax(0,31fr) 36px; border-bottom:1px solid #edf1f6; align-items:stretch; min-height:40px; content-visibility:auto; contain-intrinsic-size:auto 40px }
+#glossSearch { height:38px; padding-right:68px }
+#glossSearch::-webkit-search-cancel-button { display:none }
+.search kbd { position:absolute; right:11px; top:9px; font:11px/19px var(--font); color:var(--sub); padding:0 5px; border-radius:5px; background:#eff3f8; pointer-events:none }
+.glossary .heading { gap:16px }
+.glossary .heading .hint { margin-right:auto }
+.gloss-row .delete { align-self:center; justify-self:center }
+.gloss-head { align-items:center; background:#f4f7fa; color:var(--sub); border-radius:8px; font-size:12px; font-weight:600; height:36px; padding-right:10px; content-visibility:visible; flex:none }
+.gloss-head span { padding-left:10px }
+#rows { flex:1; overflow-y:scroll; overflow-x:hidden; scroll-behavior:auto }
+.gloss-row:not(.gloss-head):hover { background:#f7f9fc }
+.gloss-row textarea { background:none; min-height:39px; height:auto; field-sizing:content; min-width:0; width:100%; border:0; border-radius:0; line-height:20px; resize:none; padding:9px 10px; overflow-wrap:anywhere; scrollbar-width:thin }
+.gloss-row textarea:first-child { font-weight:500 }
+#rows textarea:focus { outline:0; box-shadow:inset 0 -2px var(--red); background:var(--tint) }
+.delete { border-radius:50%; border:none; width:28px; height:28px; padding:0; opacity:0; font-size:18px; color:var(--sub); background:none; transition:transform 160ms,opacity 160ms,background-color 160ms,color 160ms }
+.gloss-row:hover button,.gloss-row:focus-within button { opacity:1 }
+.delete:hover { background:var(--tint); color:var(--red) }
+#noResults { text-align:center; color:var(--sub); padding:32px 8px }
+#toast { position:fixed; bottom:22px; left:50%; z-index:5; pointer-events:none; background:#172231; box-shadow:0 3px 14px #1d293840; color:#fff; padding:10px 18px; border-radius:10px; transform:translate(-50%,10px); max-width:80%; opacity:0; transition:opacity .16s,transform .16s }
+#toast.visible { opacity:1; transform:translate(-50%,0) }
+
+/* Keep interactive surfaces legible even with a dark or detailed photo. */
+#app { position:relative; isolation:isolate; background:var(--desk,var(--paper)) }
+#app:before,.hero:before,.mini-hero:before,#sample:before { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; background-position:center; background-size:cover; background-repeat:no-repeat }
+#app:before { background-image:var(--wall); opacity:calc(.55 * var(--wall-mix,0)) }
+.custom-wallpaper .hero,.custom-wallpaper .mini-hero { background:var(--desk) }
+.custom-wallpaper .hero:before,.custom-wallpaper .mini-hero:before { background-image:var(--wall); opacity:var(--wall-mix); z-index:0 }
+.custom-wallpaper :is(.hero,.mini-hero):after { content:""; position:absolute; inset:0; background:var(--hero-mask); pointer-events:none }
+.custom-wallpaper .hero .panorama,.custom-wallpaper .mini-hero .panorama,.custom-wallpaper nav .panorama { display:none }
+.custom-wallpaper .status,.custom-wallpaper .section { background:var(--frost) }
+.custom-wallpaper nav { background:color-mix(in srgb,var(--card) 92%,transparent) }
+.custom-desk .home-actions { padding:6px 8px 6px 14px; background:var(--frost); border-radius:13px }
+.home-actions .switch { margin-right:0 }
+.home-actions .contact { margin-right:auto }
+button.contact { display:inline-flex; gap:6px; align-items:center; justify-content:center; color:var(--sub); background:transparent; border-color:transparent; padding:0 6px; width:auto; font-size:12px }
+button.contact:hover { color:var(--hot); background:var(--tint) }
+.contact svg { width:16px; height:16px }
+.contact+.contact { margin-left:-4px }
+.mini-hero { width:min(460px,100%); height:96px; position:relative; isolation:isolate; border-radius:12px; overflow:hidden; padding-left:18px; display:flex; align-items:center }
+.mini-hero strong { font:600 18px var(--title); z-index:1 }
+.color-dot { width:18px; height:18px; padding:0; background:var(--pigment); border:0; border-radius:50% }
+.color-dot:is(:hover,[aria-pressed=true]) { background:var(--pigment); outline:1px solid var(--pigment); outline-offset:2px }
+.palette { min-height:36px; gap:12px }
+.image-actions button { padding-inline:12px }
+#sample { isolation:isolate; background:transparent }
+#sample:before { background-color:var(--hud-bg); background-image:var(--hud-image); opacity:var(--hud-opacity); border-radius:inherit }
+#section5 .field:not(.preview-pin) :is(button,input) { scroll-margin-top:min(40vh,320px) }
+
+/* The native overlay keeps its own colors. Only the surrounding UI is themed. */
+.dark #sky stop:first-child { stop-color:#192432 }
+.dark #sky stop:last-child { stop-color:#39536a }
+.dark :is(.hero,.mini-hero) { background:var(--card); box-shadow:inset 0 0 0 1px #ffffff12 }
+.dark :is(.hero,.mini-hero) :is(p,strong) { color:#d2dfec }
+.dark:not(.custom-wallpaper) :is(.hero,.mini-hero):after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#111b29b0,#16233196 30%,transparent 70%); pointer-events:none }
+.dark #app:before { opacity:calc(.2 * var(--wall-mix,0)) }
+.dark .glossary { background:linear-gradient(var(--frost),transparent 48%,transparent 76%,var(--frost)) }
+.dark input::placeholder,.dark textarea::placeholder { color:#97abc0 }
+.dark :is(.picker,.hotkey,.search input,#batch textarea,.control input:not([type=checkbox],[type=radio],[type=range],[type=color])) { background-color:var(--base) }
+.dark .picker:hover:not(:focus-visible)[aria-expanded=false] { background:var(--hover); border-color:var(--hover-edge) }
+.dark #choices { box-shadow:0 8px 24px #0006 }
+.dark #choices .active:not([aria-selected=true]) { background:var(--hover) }
+.dark :is(.fold summary,.timing label:has(:focus-visible)) { outline-color:var(--signal) }
+.dark .timing input { accent-color:var(--signal) }
+.dark .timing label:has(:checked),.dark .hotkey.capture { border-color:var(--signal); color:var(--signal); background-color:var(--tint) }
+.dark .switch input:checked,.dark #fill,.dark #indicator:before { background:var(--signal) }
+.dark .switch input:checked:before { background:var(--paper) }
+.dark input[type=range]::-webkit-slider-thumb { background:var(--base); border-color:var(--signal) }
+.dark .color-dot { border:1px solid #ffffff45 }
+.dark .color-dot[aria-pressed=true] { outline-color:var(--ink) }
+.dark .error { color:#ff979b }
+.dark #count,.dark .search kbd,.dark .gloss-head { background:#273646; color:#c8d8e9 }
+.dark .gloss-row { border-color:var(--line) }
+.dark .gloss-row:not(.gloss-head):hover { background:var(--hover) }
+.dark #rows textarea:focus { box-shadow:inset 0 -2px var(--signal) }
+.dark .delete:hover { color:var(--signal) }
+.dark #toast { background:#303f50; color:var(--ink); box-shadow:0 3px 14px #0005 }
+.theme-change :is(body,#app,.hero,.mini-hero,.home-actions,.card,.footer,nav,.preview-pin,.caption,.stat,.stat b,h1,h2,h3,.hint,small,#indicator) {
+  transition:color 180ms,background-color 180ms,border-color 180ms,box-shadow 180ms,transform 240ms var(--ease);
+}
+@media(max-width:760px) {
+  .home-actions { gap:6px }
+  .home-actions button { padding-inline:10px }
+  .home-actions .contact { gap:4px; padding-inline:4px }
+  .home-actions .switch { font-size:12px }
+}
+@media(max-width:645px) {
+  .home-actions .contact span { display:none }
+  .home-actions .contact { width:28px }
+  .footer button:not(.contact) { width:auto }
+  .footer .contact+.contact { display:none }
+}
+
+@keyframes enter { from { opacity:0; transform:translateY(8px) } }
+@keyframes breathe { 50% { opacity:.4 } }
+@keyframes scan { from {transform:translateX(-100%)} to {transform:translateX(100%)} }
+@media (max-height:630px) {
+  .home-inner { gap:14px; padding-bottom:10px }
+}
+@media (max-height:594px) and (min-width:701px) {
+  :root[lang=en] .hero { height:120px }
+  :root[lang=en] .home-inner { gap:12px }
+}
+@media (max-height:565px) {
+  .hero,:root[lang=en] .hero { height:94px }
+  .home-inner,:root[lang=en] .home-inner { gap:10px }
+  .status { padding-block:10px }
+  .stat { min-height:29px }
+  .home-actions { margin-top:0 }
+}
+@media (max-height:400px) { nav .panorama { display:none } }
+@media (max-width:880px) {
+  :root,:root[lang=en] { --label:144px }
+  .settings { grid-template-columns:178px minmax(0,1fr) }
+  nav { padding-inline:8px }
+  #indicator { left:8px; right:8px }
+  .scroller { padding-inline:14px 6px }
+  .section { padding:16px }
+}
+@media (max-width:700px) {
+  .home-inner,.glossary { padding-inline:16px }
+  .hero { padding-inline:14px; gap:10px }
+  .home-actions button,.toolbar>button { padding:0 10px }
+  .field { display:block }
+  .caption { padding-block:4px; display:block; font-weight:600 }
+  .section { padding:12px }
+  .control .switch { min-height:30px }
+}
+@media (max-width:580px) {
+  .hero p { max-width:150px }
+  .hero h1 { font-size:22px }
+  .hero img { width:36px; height:36px }
+  .settings { grid-template-columns:52px minmax(0,1fr) }
+  nav .panorama,.nav-label { display:none }
+  nav button { text-align:center; padding:0 }
+  nav .num { margin:0 }
+  .stat { flex-wrap:wrap; gap:5px }
+  .home-actions .switch { width:100% }
+}
+@media (prefers-reduced-motion:reduce) { *,*:before,*:after { animation:none!important; transition:none!important } }
+html.still *,html.still *:before,html.still *:after { animation:none!important }
+/* Let the user's motion switch finish its own transition in either direction.
+   The system reduced-motion rule above still covers the switch itself. */
+html.still :not(.motion-switch),html.still :not(.motion-switch):before,html.still :not(.motion-switch):after { transition:none!important }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<linearGradient id="sky" x1=".32" y1=".75" x2=".96" y2=".04">
+  <stop stop-color="#fafcfe"/><stop offset="1" stop-color="#bfd8eb"/>
+</linearGradient>
+<g id="alpine">
+<path fill="url(#sky)" d="M0,0H672V136H0Z"/>
+<circle cx="502" cy="64" r="41" fill="#f0544c"/>
+<path fill="#FEF5EF" d="M462,59 L500,60 483,62 409,62 Z"/>
+<path fill="#F4F9FB" d="M587,35 L672,29 672,32 633,33 Z M411,77 L532,73 505,76 Z"/>
+<path fill="#C5D9E9" d="M176,136 L267,115 288,118 334,99 351,102 385,84 398,87 426,74 442,83 465,79 518,101 642,45 672,51 672,136 Z"/>
+<path fill="#A9C5DB" d="M247,136 L313,115 327,116 366,104 384,105 418,88 424,90 455,71 472,84 504,91 584,78 620,60 646,47 672,56 672,136 Z"/>
+<path fill="#F5FAFC" d="M391,103 L418,88 424,90 455,71 472,84 466,82 477,94 453,77 431,94 435,89 421,96 418,93 Z"/>
+<path fill="#799DBA" d="M276,136 L326,123 356,124 381,113 406,106 425,96 464,107 492,87 515,89 556,60 578,67 672,40 672,136 Z"/>
+<path fill="#446987" d="M343,136 L420,112 448,110 475,96 489,95 505,83 521,81 538,65 547,64 572,38 589,56 601,61 617,81 640,91 672,114 672,136 Z"/>
+<path fill="#F9FCFE" d="M357,136 L424,111 448,110 475,96 489,95 505,83 521,81 538,65 547,64 572,38 552,79 542,84 548,77 523,96 502,104 497,111 459,127 477,110 425,125 433,120 Z"/>
+<path fill="#BBD2E3" d="M572,38 L589,56 601,61 617,81 636,91 613,86 599,69 598,76 582,55 586,68 Z M572,38 L562,71 553,77 546,92 520,106 543,83 552,79 Z"/>
+<path fill="#91B1CC" d="M572,38 L568,69 562,80 563,67 554,75 Z M542,68 L518,92 505,96 512,89 493,98 505,83 521,81 Z M494,102 L466,119 477,110 446,117 471,103 Z"/>
+<path fill="#2C4C68" d="M572,38 L579,74 591,96 573,78 566,87 568,67 Z M589,70 L612,96 628,99 646,112 586,100 604,95 Z M517,121 L541,99 549,98 557,84 558,101 Z"/>
+<path fill="#D2E1EB" d="M568,67 L558,101 546,112 547,105 520,121 552,94 Z M576,83 L589,103 583,99 Z"/>
+<path fill="#6589A6" d="M386,136 L458,121 478,124 503,111 511,112 547,99 558,111 607,94 617,94 656,65 672,68 672,136 Z"/>
+<path fill="#DEEAF2" d="M588,103 L607,94 617,94 656,65 672,68 656,70 641,85 634,85 618,99 Z"/>
+<path fill="#385A75" d="M420,136 L473,128 504,121 525,125 559,113 573,115 611,99 631,96 672,77 672,136 Z"/>
+<path fill="#223D55" d="M498,136 L576,119 596,121 622,110 633,111 657,93 672,89 672,136 Z"/>
+<path fill="#172C40" d="M581,136 L621,125 645,123 672,108 672,136 Z"/>
+<path d="M342,85 C385,77 413,40 384,39 C355,38 383,94 440,54" stroke="#57768F" fill="none" stroke-width="1.2" stroke-dasharray="3 5" stroke-linecap="round"/>
+<!-- Su-35S, banked above the ridge in the same three inks as the snowfields. -->
+<g transform="translate(461 38) rotate(-32) scale(.84 .75)" stroke-linejoin="round">
+ <path fill="#274961" d="M43 0 Q35 -3 20 -4 L9 -7 -12 -31 -19 -32 -14 -10 -23 -8 -32 -16 -38 -16 -34 -6 -37 -5 -37 -2 -30 -1 -41 0 -30 1 -37 2 -37 5 -34 6 -38 16 -32 16 -23 8 -14 10 -19 32 -12 31 9 7 20 4 Q35 3 43 0Z"/>
+ <path fill="#DAEAF5" d="M18 -3 -15 -7 -13 -12 -17 -29 -13 -29 7 -6ZM17 3 -14 9 -12 14 -17 29 -13 29 7 6Z"/>
+ <path fill="#8DAFC8" d="M5 6 -16 29 -11 9 -23 6 -26 4ZM5 -6 -12 -9 -16 -27 -11 -14Z"/>
+ <path fill="#fff" d="M43 0 Q28 -4 18 -3 L9 -5 -22 -6 -33 -13 -30 -4 -21 -2 -31 0 -21 2 -30 4 -33 13 -22 6 9 5 18 3 Q28 4 43 0Z"/>
+ <path fill="#6892B1" d="M40 0 13 2 -29 0 -20 4 8 5 18 3Z M-12 -4 -25 -12 -28 -12 -24 -4Z M-12 4 -25 12 -28 12 -24 4Z"/>
+ <path fill="#203F59" d="M24 0 Q17 -4 9 -2 L5 0 10 1.5 Q17 3 24 0Z M-11 -4 -26 -8 -30 -4Z M-11 4 -26 8 -30 4Z"/>
+ <path fill="#AFD1E6" d="M21 -1 Q15 -3 11 -1 L9 0Z"/>
+</g>
+</g>
+</defs>
+</svg>
+<main id="app" aria-label="空频 Airlink"></main>
+<div id="choices" role="listbox" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+// WebView2 speaks JSON strings to the native host, and receives objects.
+const bridge=window.chrome?.webview;
+const app=document.getElementById('app');
+const id=name=>document.getElementById(name);
+const clone=value=>JSON.parse(JSON.stringify(value));
+const send=(action,payload={})=>bridge?.postMessage(JSON.stringify({action,...payload}));
+const english=()=>draft.ui.language==='en';
+const t=(zh,en)=>english()?en:zh;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const motion=()=>draft.ui.animations!==false && !reduce.matches;
+const ease='cubic-bezier(.2,.7,.2,1)';
+let saved,draft,page='startup',ready=false,connected=false,hasKey=false,icon='';
+let keyInput,testing=false,saving=false,download=null,testResult=null,installError='',toastTimer;
+let glossaryParent='startup',entries=[],savedOffset=0,capture=null,navigation=null;
+function el(tag,cls='',text){
+  const n=document.createElement(tag);
+  if(cls) n.className=cls;
+  if(text!==undefined) n.textContent=text;
+  return n;
+}
+function group(cls,...items){
+  const n=el('div',cls);
+  n.append(...items);
+  return n;
+}
+function button(text,fn,cls=''){
+  const n=el('button',cls,text);
+  n.type='button';
+  n.onclick=fn;
+  return n;
+}
+function hint(text){return el('p','hint',text)}
+function art(rail=false){
+  const draw=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  draw.setAttribute('class','panorama');
+  draw.setAttribute('viewBox',rail?'390 0 282 136':'0 0 672 136');
+  draw.setAttribute('preserveAspectRatio','none');
+  draw.setAttribute('aria-hidden','true');
+  const use=document.createElementNS(draw.namespaceURI,'use');
+  use.setAttribute('href','#alpine');
+  draw.append(use);
+  return draw;
+}
+function animate(node,frames,duration=200,delay=0){
+  if(!motion())return;
+  return node.animate(frames,{duration,delay,easing:ease,fill:'backwards'});
+}
+function reveal(node,delay=0,dy=8,duration=200){
+  if(replacing)return;
+  animate(node,[{transform:'translateY('+dy+'px)',opacity:0},{transform:'none',opacity:1}],duration,delay);
+}
+function shake(node){
+  animate(node,[0,-5,5,-4,4,-2,2,0].map(x=>({transform:'translateX('+x+'px)'})),300);
+}
+function toast(text){
+  clearTimeout(toastTimer);
+  id('toast').textContent=text;
+  id('toast').className='visible';
+  toastTimer=setTimeout(()=>id('toast').className='',1800);
+}
+function syncPreferences(){
+  const changed=document.documentElement.classList.contains('dark')!==!!draft.ui.darkMode;
+  applyTheme();
+  if(changed)send('theme',{active:!!draft.ui.darkMode});
+  document.documentElement.lang=english()?'en':'zh-CN';
+  document.documentElement.classList.toggle('still',!motion());
+  // CSS handles transitions, including the switch thumb's pseudo-element.
+  if(!motion()){
+    transition?.skipTransition();
+    document.getAnimations().forEach(a=>{if(!(a instanceof CSSTransition))a.cancel()});
+  }
+}
+function regionText(){
+  const r=draft.region;
+  if(!r.hasRegion)return draft.warThunder.enabled?t('主屏左下角','Primary screen, bottom left'):t('尚未选区','Not selected');
+  return (r.right-r.left)+' × '+(r.bottom-r.top)+'  @  '+r.left+', '+r.top;
+}
+function keyName(key){
+  const h=draft.hotkeys,v=h[key+'Vk'],m=h[key+'Mods'];
+  if(!v)return t('未绑定','Unbound');
+  const names={4:t('鼠标中键','Middle mouse'),5:t('鼠标侧键 1','Mouse 4'),6:t('鼠标侧键 2','Mouse 5'),
+    8:'Backspace',9:'Tab',13:'Enter',19:'Pause',20:'Caps Lock',32:'Space',33:'Page Up',34:'Page Down',
+    35:'End',36:'Home',37:'←',38:'↑',39:'→',40:'↓',44:'Print Screen',45:'Insert',46:'Delete',
+    106:'Num *',107:'Num +',109:'Num -',110:'Num .',111:'Num /',144:'Num Lock',145:'Scroll Lock',
+    186:';',187:'=',188:',',189:'-',190:'.',191:'/',192:'~',219:'[',220:'\\',221:']',222:"'"};
+  const base=names[v]??(v>=112&&v<=135?'F'+(v-111):v>=96&&v<=105?'Num '+(v-96):
+    (v>=48&&v<=57)||(v>=65&&v<=90)?String.fromCharCode(v):'VK '+v);
+  return [m&2?'Ctrl':'',m&1?'Alt':'',m&4?'Shift':'',m&8?'Win':'',base].filter(Boolean).join(' + ');
+}
+function startCapture(key,node){
+  stopCapture();
+  capture={key,node};
+  node.classList.add('capture');
+  node.textContent=t('请按键…','Press a key…');
+  send('capture',{active:true});
+}
+function stopCapture(vk,event){
+  if(!capture)return;
+  const {key,node}=capture;
+  if(vk&&event){
+    draft.hotkeys[key+'Vk']=vk;
+    draft.hotkeys[key+'Mods']=(event.altKey?1:0)|(event.ctrlKey?2:0)|(event.shiftKey?4:0)|(event.metaKey?8:0);
+  }
+  node.classList.remove('capture');
+  node.textContent=keyName(key);
+  capture=null;
+  send('capture',{active:false});
+  if(vk&&key==='translate'&&page==='settings')updateRouting();
+  if(vk&&key==='chat'&&page==='settings')updateForward();
+  if(vk&&page==='startup')saveHome();
+}
+document.addEventListener('keydown',e=>{
+  if(page==='glossary'&&e.ctrlKey&&e.key.toLowerCase()==='f'&&!e.isComposing){
+    e.preventDefault();
+    if(!id('confirm').hidden)id('confirmCancel').click();
+    id('glossSearch').focus();id('glossSearch').select();return;
+  }
+  if(capture){
+    e.preventDefault();
+    if(e.repeat||[16,17,18,91,92,93,229].includes(e.keyCode))return;
+    stopCapture(e.key==='Escape'?0:e.keyCode,e);
+  }else if(e.key==='Escape'&&!e.isComposing&&draft&&!saving){
+    if(picker){e.preventDefault();closePicker();return;}
+    if(id('confirm')&&!id('confirm').hidden){id('confirmCancel').click();}
+    else if(id('batch')&&!id('batch').hidden){id('batch').hidden=true;}
+    else if(page==='glossary'&&id('glossSearch').value){
+      e.preventDefault();id('glossSearch').value='';id('glossSearch').oninput();
+    }
+    else if(page==='startup')send('hide');
+    else cancel();
+  }
+},true);
+document.addEventListener('mousedown',e=>{
+  if(!capture)return;
+  const vk={1:4,3:5,4:6}[e.button];
+  if(vk)e.preventDefault();
+  stopCapture(vk,e);
+},true);
+window.addEventListener('blur',()=>{stopCapture();closePicker()});
+document.addEventListener('drop',e=>e.preventDefault());
+document.addEventListener('dragover',e=>e.preventDefault());
+// Switch the contents of one WebView. Never remove the old frame before
+// the new view has been laid out. Suppress child entrances during a crossfade.
+let transition=null,routeSerial=0,replacing=false,settingsFolds=[];
+function render(next,notify=true,section=null,initial=false){
+  const seq=++routeSerial;
+  transition?.skipTransition();transition=null;
+  closePicker();stopCapture();
+  if(page==='settings'&&!initial){
+    settingsFolds=[...app.querySelectorAll('details')].map(d=>d.open);
+  }
+  if(next==='startup'||initial)settingsFolds=[];
+  const switching=!initial&&!!app.firstElementChild&&motion();
+  const paint=()=>{
+    if(seq!==routeSerial)return;
+    navigation?.dispose();navigation=null;
+    page=next;
+    syncPreferences();
+    app.classList.add('mounting');
+    app.replaceChildren();
+    if(page==='startup')startup();
+    else if(page==='settings'){
+      settings();
+      app.querySelectorAll('details').forEach((d,i)=>{if(settingsFolds[i])expose(d)});
+      if(section!==null)navigation.go(section,true);
+      else if(savedOffset)id('scroll').scrollTop=savedOffset;
+    }else glossary();
+    // Animate the page once, without opening nested sections on entry.
+    void app.offsetHeight;
+    app.classList.remove('mounting');
+    if(notify)send('page',{page});
+  };
+  replacing=switching;
+  if(switching&&document.startViewTransition){
+    const view=document.startViewTransition(paint);
+    transition=view;
+    // Rapid back/forward navigation can legitimately skip the older snapshot.
+    view.ready.catch(()=>{});
+    view.finished.finally(()=>{if(seq===routeSerial){transition=null;replacing=false}});
+  }else{
+    paint();
+    if(switching)animate(app.firstElementChild,[{opacity:.82,transform:'translateY(5px)'},{opacity:1,transform:'none'}],170);
+    replacing=false;
+  }
+}
+function openPage(next,notify=true,section=null,initial=false){
+  if(saving||!['startup','settings','glossary'].includes(next))return;
+  resetTest();
+  draft=clone(saved);
+  pendingImages={};
+  keyInput=undefined;
+  savedOffset=0;
+  glossaryParent='startup';
+  if(next==='glossary')entries=groupTerms(draft.prompt.glossary);
+  render(next,notify,section,initial);
+}
+function cancel(){
+  if(page==='glossary'&&glossaryParent==='settings')render('settings');
+  else openPage('startup');
+}
+function save(){
+  if(saving)return;
+  if(readingImage){toast(t('请等图片处理完成','Please wait for image processing'));return}
+  if(page==='glossary'){
+    draft.prompt.glossary=expandGroups(entries);
+    if(glossaryParent==='settings'){render('settings');return;}
+  }
+  const invalid=app.querySelector('input:invalid,textarea:invalid');
+  if(invalid){
+    if(invalid.closest('[hidden]'))return;
+    const fold=invalid.closest('details');
+    if(fold)expose(fold);
+    invalid.reportValidity();invalid.focus();return;
+  }
+  saving=true;
+  resetTest();
+  stopCapture();
+  id('feedback').textContent=t('正在保存…','Saving…');
+  app.inert=true;
+  send('save',{settings:draft,apiKey:keyInput,wallpapers:pendingImages});
+}
+function footer(){
+  const message=el('p','hint');
+  message.id='feedback';
+  message.setAttribute('role','status');
+  const bar=group('footer',message,button(t('取消','Cancel'),cancel),button(t('保存','Save'),save,'primary'));
+  if(page==='settings')bar.prepend(contact(),contact(true));
+  return bar;
+}
+function toggle(path,label,onchange,invert=false){
+  const input=el('input');
+  input.type='checkbox';input.role='switch';
+  if(path==='ui.animations')input.className='motion-switch';
+  input.checked=!!get(path)!==invert;
+  input.onchange=()=>{put(path,input.checked!==invert);onchange?.(input.checked)};
+  const n=el('label','switch');
+  n.append(input,el('span','',label));
+  return n;
+}
+
+// The home steps edit only their own fields, through the normal native save path.
+function saveHome(){
+  if(saving)return;
+  if(!draft.local.enabled&&!hasKey&&saved.local.enabled){
+    render('settings',true,1);return;
+  }
+  saving=true;
+  app.inert=true;
+  send('save',{settings:draft});
+}
+let themeTimer;
+function changeTheme(dark,commit=false){
+  if(saving)return;
+  const root=document.documentElement;
+  clearTimeout(themeTimer);
+  root.classList.toggle('theme-change',motion());
+  themeTimer=setTimeout(()=>root.classList.remove('theme-change'),250);
+  draft.ui.darkMode=dark;
+  applyTheme();
+  if(commit)app.inert=saving=true;
+  send('theme',{active:dark,commit});
+}
+function themeButton(){
+  const b=button('',()=>changeTheme(!draft.ui.darkMode,true),'theme-button');
+  b.id='themeButton';
+  b.innerHTML='<svg class="moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.6 14.1A9 9 0 0 1 9.9 3.4 9 9 0 1 0 20.6 14.1Z"/></svg>'+
+    '<svg class="sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>';
+  themeLabel(b);
+  return b;
+}
+function themeLabel(b){
+  b.title=draft.ui.darkMode?t('切换到浅色模式','Switch to light mode'):t('切换到暗色模式','Switch to dark mode');
+  b.setAttribute('aria-label',b.title);
+}
+function step(n,title,control){
+  control.classList.add('guide-control');
+  const heading=el('h3','',title);heading.id='step'+n;
+  control.setAttribute('aria-labelledby',heading.id);
+  return group('guide'+(n===3?' last':''),el('span','number',n),heading,control);
+}
+function startup(){
+  const home=group('home'),inner=group('home-inner');
+  const subtitle=hint('');subtitle.id='homeModel';
+  const hero=group('hero',art());
+  if(/^data:image\/(png|x-icon);base64,/.test(icon)){
+    const logo=el('img');logo.src=icon;logo.alt='';hero.append(logo);
+  }
+  hero.append(group('',el('h1','',document.title),subtitle),themeButton());
+  const mode=choose('local.enabled',engineOptions(),saveHome);
+  mode.setAttribute('aria-labelledby','step1');
+  const config=button(t('配置','Configure'),()=>{
+    openPage('settings',true,draft.local.enabled?2:1);
+  });
+  const first=step(1,t('设置模式','Choose engine'),group('row',mode,config));
+  const timing=group('timing');timing.setAttribute('role','radiogroup');
+  const billing=el('div');billing.id='homeBilling';
+  const second=step(2,t('翻译模式','Translation mode'),timing);
+  if(draft.warThunder.enabled){
+    modeOptions(timing,'warThunder.pretranslate','homeTiming',[[true,'Auto'],[false,'Manual']],saveHome);
+  }else{
+    timing.append(button('',()=>openPage('settings',true,3)));
+  }
+  const chatKey=binding('translate'),replyKey=binding('input');
+  chatKey.setAttribute('aria-label',t('修改聊天翻译快捷键','Change chat hotkey'));
+  replyKey.setAttribute('aria-label',t('修改输入翻译快捷键','Change input hotkey'));
+  const third=step(3,t('设置快捷键','Set hotkeys'),group('row',
+    el('small','',t('聊天','Chat')),chatKey,el('small','',t('输入','Input')),replyKey));
+  const status=group('card status',first,second,third,billing,el('hr','home-rule'));
+  for(const [key,label] of [['source',t('数据源','Source')],['region',t('识别区域','Capture region')],['terms',t('黑话','Slang')]]){
+    const row=group('row stat',el('i','dot'),el('span','',label),el('b'));
+    row.id=key;
+    if(key==='terms'){
+      const use=toggle('prompt.glossaryDisabled','',saveHome,true);
+      use.firstChild.setAttribute('aria-label',t('使用黑话','Use slang'));
+      row.append(use);
+    }
+    status.append(row);
+  }
+  const startupSwitch=toggle('behavior.showStartupWindow',t('启动时显示本页','Show on startup'),show=>{
+    saved.behavior.showStartupWindow=show;send('startup',{show});
+  });
+  const actions=group('row wrap home-actions',startupSwitch,contact(),
+    button(t('设置','Settings'),()=>openPage('settings')),
+    button(t('黑话','Slang'),()=>openPage('glossary')),
+    button(t('设置识别区域','Select region'),()=>send('pick')),
+    button(t('开始使用','Start'),()=>send('hide'),'primary'));
+  inner.append(hero,status,actions);
+  home.append(inner);app.append(home);
+  updateHome();
+  [hero,status,actions].forEach((n,i)=>reveal(n,i*45,8,250));
+}
+function updateHome(){
+  if(page!=='startup')return;
+  function stat(key,value,ok){
+    const row=id(key),dot=row.firstChild,label=row.querySelector('b');
+    const waiting=dot.classList.contains('wait');
+    dot.className='dot'+(ok===null?' idle':!ok?' wait'+(key==='source'?' breath':''):'');
+    if(waiting&&ok)animate(dot,[{transform:'scale(1)'},{transform:'scale(1.4)'},{transform:'scale(1)'}],320);
+    if(label.textContent!==value){if(label.textContent)reveal(label,0,5);label.textContent=value;}
+  }
+  const wt=draft.warThunder,local=draft.local.enabled;
+  const n=draft.prompt.glossary.length;
+  let port='8111';
+  try{port=new URL(wt.baseUrl).port||'80'}catch{}
+  const engine=local?t('本地离线','Offline'):t('云端 API','Cloud API');
+  const status=local&&!ready?t('待下载','Download required'):!local&&!hasKey?t('待填写密钥','API key required'):engineName();
+  id('homeModel').textContent=engine+' · '+status;
+  if(wt.enabled){
+    id('homeTimingAuto').textContent=timingLabel(true);
+    id('homeTimingManual').textContent=timingLabel(false);
+  }else{
+    document.querySelector('.guide .timing button').textContent=timingLabel(false);
+  }
+  id('homeBilling').textContent=!local&&wt.enabled&&wt.pretranslate&&draft.prompt.outputMode!=='ocr'?
+    t('后台翻译按 API 用量计费','Background API charges apply'):'';
+  stat('source',wt.enabled?'War Thunder · '+port:t('屏幕识别','Screen capture'),wt.enabled&&!wt.pretranslate?null:!wt.enabled||connected);
+  stat('region',regionText(),draft.region.hasRegion);
+  stat('terms',groupLabel(groupTerms(draft.prompt.glossary).length)+' · '+totalLabel(n),draft.prompt.glossaryDisabled?null:n>0);
+}
+// All fields edit the draft. Only the native host persists it.
+function get(path){const [section,name]=path.split('.');return draft[section][name];}
+function put(path,value){const [section,name]=path.split('.');draft[section][name]=value;}
+function field(parent,label,control,desc){
+  const title=el('label','caption',label);
+  const first=control.matches('input,textarea,button')?control:control.querySelector('input,textarea,button');
+  if(first){
+    first.id ||= 'field-'+parent.querySelectorAll('.field').length+'-'+parent.id;
+    title.htmlFor=first.id;
+  }
+  const content=group('control',control);
+  if(desc)content.append(hint(desc));
+  parent.append(group('field',title,content));
+}
+// Programmatic validation must focus the invalid field immediately.
+function expose(details){
+  details.classList.add('instant');
+  details.open=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>details.classList.remove('instant')));
+}
+function slide(node){
+  node.classList.add('slide');
+  node.replaceChildren(group('slide-body',...node.childNodes));
+}
+function fold(parent,title){
+  const details=el('details','fold'),body=group('fold-body');
+  details.append(el('summary','',title),body);parent.append(details);
+  return body;
+}
+function input(path,type='text',onchange=null){
+  const node=el(type==='area'?'textarea':'input');
+  if(type!=='area')node.type=type;
+  node.spellcheck=false;node.autocomplete='off';
+  node.id=path;
+  node.value=get(path);
+  node.oninput=()=>{
+    if(type==='number'&&!Number.isFinite(node.valueAsNumber))return;
+    put(path,type==='number'?node.valueAsNumber:node.value);
+    onchange?.(node.value);
+  };
+  return node;
+}
+function number(path,min,max,step=1){
+  const n=input(path,'number');
+  n.min=min;if(max!==undefined)n.max=max;n.step=step;n.required=true;
+  return n;
+}
+function engineName(){
+  return draft.local.enabled?'Hy-MT2-1.8B':draft.api.model.trim()||'deepseek-flash';
+}
+function needsLocalOCR(){
+  if(draft.local.enabled)return true;
+  if(engineName().toLowerCase()!=='deepseek-v4-pro')return false;
+  try{return !draft.api.baseUrl.trim()||new URL(draft.api.baseUrl).hostname==='api.deepseek.com'}catch{return false}
+}
+function f8Model(){
+  if(draft.prompt.outputMode==='ocr'){
+    if(draft.warThunder.enabled)return t('原文','Original');
+    if(needsLocalOCR())return 'OCR';
+  }
+  return engineName();
+}
+function timingLabel(auto){
+  const key=keyName('translate');
+  if(draft.prompt.outputMode==='ocr'){
+    return auto?t('后台读取','Read in background'):t('按 '+key+' 才读取','Read on '+key);
+  }
+  return auto?t('静默翻译','Silent translation'):t('按 '+key+' 才翻译','Translate on '+key);
+}
+function twoModes(parent,path,base,options,onchange){
+  const caption=el('span','caption'),modes=group('timing'),info=hint('');
+  caption.id=base+'Title';info.id=base+'Info';
+  info.setAttribute('aria-live','polite');
+  modes.setAttribute('role','radiogroup');
+  modes.setAttribute('aria-labelledby',caption.id);
+  modes.setAttribute('aria-describedby',info.id);
+  modeOptions(modes,path,base,options,onchange);
+  parent.append(group('field',caption,group('control',modes,info)));
+}
+function modeOptions(modes,path,base,options,onchange){
+  for(const [value,name] of options){
+    const label=el('label'),radio=el('input'),text=el('span');
+    text.id=base+name;
+    radio.type='radio';radio.name=path;
+    radio.value=String(value);radio.checked=get(path)===value;
+    radio.onchange=()=>{
+      if(!radio.checked)return;
+      put(path,value);
+      onchange();
+    };
+    label.append(radio,text);modes.append(label);
+  }
+}
+function updateRouting(){
+  const wt=draft.warThunder,localOCR=needsLocalOCR(),original=draft.prompt.outputMode==='ocr';
+  id('timingTitle').textContent=original?t('读取时机','Read chat'):t('翻译时机','Translation timing');
+  id('timingAuto').textContent=timingLabel(true);
+  id('timingManual').textContent=timingLabel(false);
+  const billed=!original&&wt.pretranslate&&!draft.local.enabled;
+  id('timingInfo').textContent=billed?t('静默翻译会在后台调用 API 并计费。','Background API calls incur charges.'):'';
+  let note='';
+  if(wt.enabled&&billed)note=t('已开启静默翻译，后台请求也会计费。','Silent translation is on. Background requests incur charges.');
+  if(!wt.enabled)note=localOCR?t('此模型需先用本地 OCR 识别文字。','This model needs local OCR first.'):
+    t('框选截图将发送到此 API。','Captured images will be sent to this API.');
+  id('routeInfo').textContent=note;
+  id('detailOptions').hidden=wt.enabled||localOCR;
+  id('sourceLanguage').hidden=wt.enabled;
+  preview();
+}
+// One floating list for all settings. Keyboard focus stays on the combobox.
+const choices=id('choices');
+let picker=null;
+function closePicker(){
+  if(!picker)return;
+  picker.trigger.setAttribute('aria-expanded','false');
+  picker.trigger.removeAttribute('aria-activedescendant');
+  choices.classList.remove('open');
+  choices.setAttribute('aria-hidden','true');
+  picker=null;
+}
+function highlightChoice(i,scroll=true){
+  const row=choices.children[i];
+  if(!picker||!row)return;
+  choices.children[picker.index]?.classList.remove('active');
+  picker.index=i;
+  row.classList.add('active');
+  picker.trigger.setAttribute('aria-activedescendant',row.id);
+  if(!scroll)return;
+  const bottom=row.offsetTop+row.offsetHeight+4;
+  if(row.offsetTop-4<choices.scrollTop)choices.scrollTop=row.offsetTop-4;
+  else if(bottom>choices.scrollTop+choices.clientHeight)choices.scrollTop=bottom-choices.clientHeight;
+}
+function placePicker(){
+  if(!picker)return;
+  const r=picker.trigger.getBoundingClientRect();
+  const gap=6,pad=8,below=innerHeight-r.bottom-pad-gap,above=r.top-pad-gap;
+  const width=Math.min(r.width,innerWidth-2*pad);
+  choices.style.width=width+'px';
+  choices.style.left=Math.max(pad,Math.min(r.left,innerWidth-width-pad))+'px';
+  const up=below<Math.min(264,choices.scrollHeight+2)&&above>below;
+  choices.classList.toggle('above',up);
+  choices.style.maxHeight=Math.min(264,up?above:below)+'px';
+  choices.style.top=(up?r.top-gap-choices.offsetHeight:r.bottom+gap)+'px';
+}
+function choose(path,options,callback,wide=false){
+  const current=get(path);
+  if(!options.some(([value])=>value===current))options=options.concat([[current,current]]);
+  let selected=options.findIndex(([v])=>v===current);
+  const valueText=el('span','',options[selected][1]);
+  const trigger=button('',()=>picker?.trigger===trigger?closePicker():open(),wide?'picker wide':'picker');
+  trigger.id=path;trigger.append(valueText);
+  trigger.setAttribute('role','combobox');
+  trigger.setAttribute('aria-haspopup','listbox');
+  trigger.setAttribute('aria-controls',choices.id);
+  trigger.setAttribute('aria-expanded','false');
+  function commit(i){
+    closePicker();
+    if(selected===i)return;
+    selected=i;
+    const [value,label]=options[i];
+    valueText.textContent=label;
+    reveal(valueText,0,3,150);
+    put(path,value);
+    callback?.(value);
+  }
+  function open(){
+    closePicker();
+    picker={trigger,index:selected,search:'',lastKey:0};
+    choices.replaceChildren(...options.map(([,label],i)=>{
+      const item=el('div','',label);
+      item.id='choice-'+i;
+      item.setAttribute('role','option');
+      item.setAttribute('aria-selected',String(i===selected));
+      item.onpointermove=()=>{if(picker?.index!==i)highlightChoice(i,false)};
+      item.onmousedown=e=>e.preventDefault();
+      item.onclick=()=>commit(i);
+      return item;
+    }));
+    choices.setAttribute('aria-label',trigger.labels[0]?.textContent||valueText.textContent);
+    trigger.setAttribute('aria-expanded','true');
+    choices.setAttribute('aria-hidden','false');
+    choices.scrollTop=0;
+    placePicker();
+    highlightChoice(selected);
+    choices.classList.add('open');
+  }
+  trigger.onkeydown=e=>{
+    if(e.isComposing||e.ctrlKey||e.metaKey||capture)return;
+    if(e.key==='Tab'){closePicker();return}
+    const expanded=picker?.trigger===trigger;
+    if(e.key===' '||e.key==='Enter'){
+      e.preventDefault();
+      if(!e.repeat){if(expanded)commit(picker.index);else open()}
+      return;
+    }
+    const arrow=e.key==='ArrowUp'||e.key==='ArrowDown';
+    const letter=e.key.length===1&&!e.altKey;
+    if(!arrow&&e.key!=='Home'&&e.key!=='End'&&!letter)return;
+    e.preventDefault();
+    if(expanded&&e.altKey&&e.key==='ArrowUp'){commit(picker.index);return}
+    if(!expanded){open();if(arrow)return}
+    if(letter){
+      const now=performance.now();
+      picker.search=(now-picker.lastKey>650?'':picker.search)+e.key.toLowerCase();
+      picker.lastKey=now;
+      const match=options.findIndex(([,name])=>String(name).toLowerCase().startsWith(picker.search));
+      if(match>=0)highlightChoice(match);
+    }else{
+      const last=options.length-1;
+      highlightChoice(e.key==='Home'?0:e.key==='End'?last:
+        Math.max(0,Math.min(last,picker.index+(e.key==='ArrowDown'?1:-1))));
+    }
+  };
+  return trigger;
+}
+function closeOutside(e){
+  if(picker&&!picker.trigger.contains(e.target)&&!choices.contains(e.target))closePicker();
+}
+document.addEventListener('pointerdown',closeOutside,true);
+document.addEventListener('focusin',closeOutside);
+app.addEventListener('scroll',closePicker,true);
+window.addEventListener('resize',placePicker);
+function range(path,min,max,step=1){
+  const n=input(path,'range'),value=el('output');
+  n.min=min;n.max=max;n.step=step;
+  n.value=get(path);
+  function update(){
+    n.style.setProperty('--pos',100*(n.valueAsNumber-min)/(max-min)+'%');
+    value.value=max===1?Math.round(n.valueAsNumber*100)+'%':n.value;
+  }
+  n.oninput=()=>{
+    put(path,n.valueAsNumber);update();
+    if(path==='behavior.inputOpacity'){
+      id('inputSample').style.opacity=n.value;
+      id('inputAlpha').textContent=value.value;
+    }else if(path.startsWith('ui.'))applyTheme();
+    else preview();
+  };
+  update();return group('row',n,value);
+}
+function color(path){
+  const swatch=el('input');
+  swatch.type='color';swatch.value=get(path);
+  swatch.setAttribute('aria-label',t('选择颜色','Choose color'));
+  const n=input(path,'text',v=>{if(n.validity.valid){swatch.value=v;if(path.startsWith('ui.'))applyTheme();else preview();}});
+  n.required=true;n.maxLength=7;n.pattern='#[a-fA-F0-9]{6}';n.style.width='120px';
+  swatch.oninput=()=>{n.value=swatch.value.toUpperCase();n.oninput()};
+  return group('row',n,swatch);
+}
+const appearanceDefaults={
+  ui:{accentColor:'#D9353A',bgColor:'#F2F5F8',wallpaper:'',wallpaperOpacity:.8},
+  overlay:{bgColor:'#18181B',bgOpacity:.78,textColor:'#FFFFFF',borderColor:'#FFFFFF',borderThickness:0,wallpaper:'',wallpaperOpacity:.38,inputWallpaper:true}
+};
+let savedImages={},pendingImages={},readingImage=false;
+const validColor=v=>/^#[a-f\d]{6}$/i.test(v);
+function picture(key){
+  const ref=draft[key].wallpaper;
+  const data=ref==='pending'?pendingImages[key]:ref?savedImages[key]:'';
+  return data?.startsWith('data:image/jpeg;base64,')?data:'';
+}
+function imageCSS(data){return data?'url("'+data+'")':'none'}
+function applyTheme(){
+  const root=document.documentElement,ui=draft.ui,photo=picture('ui');
+  root.classList.toggle('dark',!!ui.darkMode);
+  if(id('themeButton'))themeLabel(id('themeButton'));
+  const accent=validColor(ui.accentColor)?ui.accentColor:appearanceDefaults.ui.accentColor;
+  // Derive a contrast-safe tone for small type and white-on-color controls.
+  const rgb=accent.slice(1).match(/../g).map(x=>parseInt(x,16));
+  const lum=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4};
+  const lightness=()=>.2126*lum(rgb[0])+.7152*lum(rgb[1])+.0722*lum(rgb[2]);
+  while(lightness()>.182) {
+    for(let i=0;i<3;i++)rgb[i]=Math.floor(rgb[i]*.975);
+  }
+  root.style.setProperty('--red','rgb('+rgb.join(',')+')');
+  // The same hue needs a brighter variant for text on dark panels.
+  while(lightness()<.52){
+    for(let i=0;i<3;i++)rgb[i]+=Math.ceil((255-rgb[i])*.045);
+  }
+  root.style.setProperty('--bright','rgb('+rgb.join(',')+')');
+  const bg=validColor(ui.bgColor)?ui.bgColor.toUpperCase():appearanceDefaults.ui.bgColor;
+  const custom=bg!==appearanceDefaults.ui.bgColor;
+  const desk=ui.darkMode?(custom?'color-mix(in srgb,'+bg+' 14%,var(--paper))':'var(--paper)'):bg;
+  root.style.setProperty('--desk',desk);
+  root.style.setProperty('--wall',imageCSS(photo));
+  root.style.setProperty('--wall-mix',ui.wallpaperOpacity);
+  root.classList.toggle('custom-wallpaper',!!photo);
+  root.classList.toggle('custom-desk',!!photo||custom);
+  if(id('overlayPhotoOptions'))syncOverlayPhoto();
+  document.querySelectorAll('.color-dot').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===accent.toUpperCase())));
+}
+function contact(profile=false){
+  const label=profile?t('B 站主页','Bilibili profile'):t('问题私信','Feedback');
+  const b=button('',()=>send(profile?'profile':'feedback'),'contact');
+  b.title=profile?'Bilibili · 497707018':t('在 B 站私信反馈问题','Send a private message on Bilibili');
+  b.setAttribute('aria-label',label);
+  if(!profile)b.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-5 3v-3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/><path d="M6 8h8M6 11h4"/></svg>';
+  b.append(el('span','',label));return b;
+}
+async function preparePhoto(file){
+  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)||!file.size||file.size>32*1024*1024)
+    throw Error(t('请选择不超过 32 MB 的 JPG、PNG 或 WebP 图片','Select a JPG, PNG or WebP image up to 32 MB'));
+  const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+  try{
+    const canvas=el('canvas'),ratio=Math.min(1,1920/Math.max(bitmap.width,bitmap.height));
+    canvas.width=Math.max(1,Math.round(bitmap.width*ratio));
+    canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.fillStyle='#f2f5f8';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    // Re-encode pixels locally, dropping file names, metadata and EXIF location.
+    const blob=await new Promise(done=>canvas.toBlob(done,'image/jpeg',.89));
+    if(!blob || blob.size>6*1024*1024)throw Error('image');
+    return await new Promise((resolve,reject)=>{
+      const reader=new FileReader();reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob);
+    });
+  }finally{bitmap.close()}
+}
+function wallpaperFields(parent,key){
+  const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.hidden=true;
+  file.id=key+'.wallpaperFile';
+  const select=button('',()=>file.click());
+  const clear=button(t('移除','Remove'),()=>{draft[key].wallpaper='';delete pendingImages[key];refresh()},'ghost');
+  if(key==='overlay')clear.id='overlayPhotoReset';
+  field(parent,t('壁纸','Wallpaper'),group('row wrap image-actions',select,clear,file));
+  const options=group('');parent.append(options);
+  const amount=range(key+'.wallpaperOpacity',0,1,.01);
+  field(options,t('壁纸浓度','Image strength'),amount);
+  if(key==='overlay'){
+    options.id='overlayPhotoOptions';
+    field(options,t('输入窗','Input window'),toggle('overlay.inputWallpaper',t('使用同一张壁纸','Use the same wallpaper'),previewInput));
+  }
+  slide(options);
+  function refresh(){
+    const active=!!picture(key);
+    select.textContent=active?t('更换图片','Change image'):t('选择本地图片','Choose image');
+    clear.hidden=!active;
+    if(key==='ui'){
+      options.hidden=!active;
+      applyTheme();
+    }else{
+      id('section5').style.setProperty('--custom-photo',imageCSS(picture('overlay')));
+      syncOverlayPhoto();
+    }
+  }
+  file.onchange=async()=>{
+    const source=file.files[0],owner=draft;if(!source||readingImage)return;
+    file.value='';readingImage=true;select.disabled=clear.disabled=true;
+    select.textContent=t('处理中…','Processing…');
+    try{
+      const data=await preparePhoto(source);
+      if(owner!==draft||!parent.isConnected)return;
+      pendingImages[key]=data;draft[key].wallpaper='pending';
+    }catch(e){
+      if(owner===draft)toast(e.message.includes('32 MB')?e.message:t('图片读取失败，请换一张','Could not read this image. Try another.'));
+    }finally{
+      readingImage=false;select.disabled=clear.disabled=false;if(parent.isConnected)refresh();
+    }
+  };
+  refresh();
+}
+function restoreColors(parent,key){
+  const reset=button(t('恢复默认配色和壁纸','Reset colors and wallpaper'),()=>{
+    Object.assign(draft[key],appearanceDefaults[key]);delete pendingImages[key];
+    savedOffset=id('scroll').scrollTop;
+    render('settings',false);
+  },'ghost');
+  reset.id=key+'-reset';field(parent,'',reset);
+}
+function themeFields(ui){
+  const colors=color('ui.accentColor'),swatches=group('row palette');
+  for(const [value,zh,en] of [['#D9353A','落日红','Sunset'],['#2265BC','晴空蓝','Sky'],['#0A796D','松石绿','Teal'],['#724BB7','鸢尾紫','Iris'],['#354558','石墨灰','Graphite']]){
+    const chip=button('',()=>{const n=id('ui.accentColor');n.value=value;n.oninput()},'color-dot');
+    chip.style.setProperty('--pigment',value);chip.dataset.color=value;
+    chip.title=t(zh,en);chip.setAttribute('aria-label',chip.title);swatches.append(chip);
+  }
+  field(ui,t('主题色','Accent color'),group('row wrap palette',colors,swatches));
+  const panel=fold(ui,t('界面背景与壁纸','Background and wallpaper'));
+  field(panel,t('首页预览','Home preview'),group('mini-hero',art(),el('strong','',document.title)));
+  field(panel,t('背景色','Background'),color('ui.bgColor'));
+  wallpaperFields(panel,'ui');
+  restoreColors(panel,'ui');
+}
+function engineOptions(){
+  return [[true,t('本地离线 · 混元 Hy-MT2','Offline · Hy-MT2')],[false,t('云端 API','Cloud API')]];
+}
+function settings(){
+  const nav=el('nav'),indicator=el('div');
+  indicator.id='indicator';nav.append(indicator,art(true));
+  const scroll=group('scroller');scroll.id='scroll';
+  const names=[t('界面','Interface'),t('翻译引擎','Translation engine'),t('本地资源','Local files'),
+    t('聊天数据源','Chat source'),t('快捷转发','Quick send'),t('叠加层','Overlay'),t('热键与区域','Hotkeys & region')];
+  const links=[];
+  const sections=names.map((title,i)=>{
+    const label=()=>el('span','num','0'+(i+1));
+    const b=button('',()=>navigation.go(i));
+    b.title=title;b.setAttribute('aria-label',title);b.append(label(),el('span','nav-label',title));
+    nav.append(b);links.push(b);
+    const h=el('h2');h.append(label(),title);
+    const card=group('card section',h);
+    card.id='section'+i;scroll.append(card);return card;
+  });
+  const [ui,engine,local,chat,forward,overlay,keys]=sections;
+  const pageNode=group('settings',nav,scroll,footer());
+  app.append(pageNode);
+  field(ui,t('界面语言','Language'),choose('ui.language',[['zh','简体中文'],['en','English']],()=>{
+    savedOffset=scroll.scrollTop;render('settings',false);
+  }));
+  const theme=toggle('ui.darkMode','',changeTheme);
+  theme.firstChild.id='ui.darkMode';
+  field(ui,t('暗色模式','Dark mode'),theme);
+  field(ui,t('界面动画','Interface motion'),toggle('ui.animations','',syncPreferences));
+  themeFields(ui);
+  field(engine,t('模式','Mode'),choose('local.enabled',engineOptions(),localMode=>{
+    id('cloud').hidden=localMode;
+    id('cloud').querySelectorAll('input,textarea').forEach(n=>n.disabled=localMode);
+    resetTest();
+    updateRouting();
+  }));
+  cloudFields(engine);
+  const port=number('local.port',1,65535);port.className='mono';
+  field(local,t('服务端口','Server port'),port);
+  field(local,t('上下文长度','Context size'),number('local.contextSize',512,2147483647));
+  field(local,t('CPU 线程（0 自动）','CPU threads (0 auto)'),number('local.threads',0,2147483647));
+  const install=button('',()=>{
+    if(download){send('cancelDownload');return;}
+    installError='';download={done:0,total:0,name:''};updateDownload();send('download');
+  });
+  install.id='install';
+  const fill=el('div');fill.id='fill';
+  const info=hint('');info.id='progress';
+  const meter=group('',group('track',fill),info);meter.id='meter';
+  const state=hint('');state.id='downloadStatus';state.setAttribute('role','status');
+  field(local,t('离线资源','Offline files'),group('',group('row wrap',install,meter),state));
+  updateDownload();
+  const direct=group('');direct.id='direct';direct.hidden=!draft.warThunder.enabled;
+  field(chat,t('聊天获取方式','Chat method'),choose('warThunder.enabled',[[true,t('战争雷霆 · 8111 直读','War Thunder · 8111')],
+    [false,t('屏幕框选识别','Screen capture')]],enabled=>{
+      direct.hidden=!enabled;
+      direct.querySelectorAll('input').forEach(n=>n.disabled=!enabled);
+      id('regionLabel').textContent=regionText();
+      updateRouting();
+    },true));
+  chat.append(direct);
+  twoModes(direct,'warThunder.pretranslate','timing',[[true,'Auto'],[false,'Manual']],updateRouting);
+  field(direct,t('接口地址','Endpoint'),input('warThunder.baseUrl'));
+  field(direct,t('显示条数','Recent messages'),number('warThunder.recentCount',1));
+  field(direct,t('聊天过滤','Chat filters'),group('',
+    toggle('warThunder.filterRadio',t('隐藏无线电指令','Hide radio commands'),preview),
+    toggle('warThunder.skipChinese',t('翻译为中文时跳过中文消息','Skip Chinese messages when translating to Chinese'))));
+  slide(direct);
+  if(direct.hidden)direct.querySelectorAll('input').forEach(n=>n.disabled=true);
+  messageFields(chat,forward);
+  overlayFields(overlay);
+  hotkeyFields(keys);
+  updateRouting();
+  navigation=makeNavigation(scroll,links,sections,indicator);
+}
+function cloudFields(engine){
+  const cloud=group('');cloud.id='cloud';cloud.hidden=draft.local.enabled;
+  engine.append(cloud);
+  const url=input('api.baseUrl','url',()=>{updateSecret();updateRouting()});
+  url.className='wide';url.required=true;url.placeholder='https://api.deepseek.com';
+  url.title=t('兼容 Chat Completions，支持基础地址或完整接口地址。','Chat Completions base URL or complete endpoint.');
+  field(cloud,t('API 地址','API URL'),url);
+  const model=input('api.model','text',updateRouting);
+  model.className='wide';model.required=true;model.placeholder=t('填写模型名称','Enter the model ID');
+  field(cloud,t('模型名称','Model ID'),model);
+  const secret=el('input','flex');secret.type='password';secret.autocomplete='new-password';
+  function updateSecret(){
+    const changed=url.value.trim()!==saved.api.baseUrl.trim();
+    secret.placeholder=hasKey?(changed?t('更改地址后请重新填写密钥','New URL · re-enter the key'):t('已保存，留空不变','Saved · leave blank to keep')):t('输入 API Key','Enter API key');
+  }
+  updateSecret();
+  secret.value=keyInput??'';
+  secret.oninput=()=>{keyInput=secret.value.trim()||undefined};
+  cloud.addEventListener('input',resetTest);
+  const test=button(t('测试连接','Test connection'),()=>{
+    const invalid=cloud.querySelector('input:invalid');
+    if(invalid){const d=invalid.closest('details');if(d)expose(d);invalid.reportValidity();return}
+    testing=true;testResult=null;updateTest();send('test',{settings:draft,apiKey:keyInput});
+  });test.id='test';
+  const result=hint('');result.id='testStatus';result.setAttribute('role','status');
+  field(cloud,'API Key',group('',group('row',secret,test),result));
+  const info=hint('');info.id='routeInfo';info.setAttribute('role','status');cloud.append(info);
+  const params=fold(cloud,t('请求参数与提示词','Request options & prompts'));
+  field(params,'max_tokens',number('api.maxTokens',64,8192));
+  field(params,'temperature',number('api.temperature',0,2,'any'));
+  field(params,t('超时（秒）','Timeout (seconds)'),number('api.timeoutSeconds',5,300));
+  const detail=input('api.detail');detail.placeholder='auto / low / high / original';
+  const detailOptions=group('');detailOptions.id='detailOptions';params.append(detailOptions);
+  field(detailOptions,t('图像细节','Image detail'),detail);slide(detailOptions);
+  field(params,t('附加指令','Extra instructions'),input('prompt.extraInstruction','area'));
+  field(params,t('截图提示词','Screenshot prompt'),input('prompt.systemPrompt','area'));
+  slide(cloud);
+  if(cloud.hidden)cloud.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);
+  updateTest();
+}
+function resetTest(){
+  if(testing)send('cancelTest');
+  testing=false;testResult=null;
+  updateTest();
+}
+function updateTest(){
+  if(!id('test'))return;
+  id('test').disabled=testing;
+  id('test').textContent=testing?t('测试中…','Testing…'):t('测试连接','Test connection');
+  id('test').classList.toggle('breath',testing);
+  id('testStatus').textContent=testResult===null?'':testResult||t('✓ 连接成功','✓ Connected');
+  id('testStatus').className='hint '+(testResult?'error':'success');
+}
+function updateDownload(){
+  if(!id('install'))return;
+  const b=id('install');
+  b.disabled=ready&&!download;
+  b.textContent=download?t('取消下载','Cancel download'):t('下载 / 继续下载','Download / resume');
+  id('meter').hidden=!download;
+  if(download){
+    const {done,total,name}=download;
+    id('fill').style.transform='scaleX('+(total?Math.min(1,done/total):0)+')';
+    id('progress').textContent=[name,(done/1048576).toFixed(1)+' / '+(total?(total/1048576).toFixed(1):'—')+' MB'].filter(Boolean).join(' · ');
+  }
+  const msg=id('downloadStatus');
+  msg.textContent=installError||(ready?t('✓ 本地资源已就绪','✓ Local files ready'):'');
+  msg.className='hint '+(installError?'error':'success');
+}
+function binding(key){
+  const n=button(keyName(key),()=>startCapture(key,n),'hotkey');return n;
+}
+function messageFields(chat,forward){
+  const languages=[['zh',t('中文','Chinese')],['en',t('英文','English')],['ko',t('韩文','Korean')],['ja',t('日文','Japanese')],['ru',t('俄文','Russian')]];
+  const src=[['auto',t('自动','Auto')],...languages];
+  field(chat,t('目标游戏','Target game'),input('prompt.gameName'));
+  const source=choose('prompt.sourceLanguage',src);
+  const screen=group('');screen.id='sourceLanguage';chat.append(screen);
+  field(screen,t('截图源语言','Screen language'),source);slide(screen);
+  field(chat,t('译文目标语言','Translate chat to'),choose('prompt.targetLanguage',languages));
+  field(chat,t('输出模式','Output mode'),choose('prompt.outputMode',[
+    ['translated',t('仅译文','Translation')],['bilingual',t('原文 + 译文','Original + translation')],['ocr',t('仅原文','Original only')]],updateRouting));
+  field(chat,t('黑话','Slang'),button(t('编辑黑话','Edit slang')+' · '+groupLabel(groupTerms(draft.prompt.glossary).length),()=>{
+    savedOffset=id('scroll').scrollTop;
+    entries=groupTerms(draft.prompt.glossary);
+    glossaryParent='settings';render('glossary');
+  }));
+
+  const openChat=binding('chat');
+  openChat.id='chatBinding';
+  field(forward,t('游戏聊天键','Open game chat'),group('row wrap',openChat,button(t('恢复默认','Reset'),()=>{
+    draft.hotkeys.chatVk=13;draft.hotkeys.chatMods=0;openChat.textContent=keyName('chat');
+    updateForward();
+  },'ghost')));
+  twoModes(forward,'behavior.sendAfterCopy','forward',[[false,'Copy'],[true,'Send']],updateForward);
+  id('forwardTitle').textContent=t('翻译后行为','After translation');
+  id('forwardCopy').textContent=t('仅复制','Copy only');
+  id('forwardSend').textContent=t('复制并发送','Copy & send');
+  const target=group('');target.id='forwardSettings';
+  const game=input('behavior.gameExecutable');game.placeholder='aces.exe';
+  field(target,t('游戏进程','Game executable'),game);
+  target.append(id('forwardInfo'));
+  slide(target);forward.append(target);
+  field(forward,t('输入语言','Input language'),choose('prompt.inputSourceLanguage',src,previewInput));
+  field(forward,t('发送语言','Send in'),choose('prompt.inputTargetLanguage',languages,previewInput));
+  updateForward();
+}
+function updateForward(){
+  previewInput();
+  const active=draft.behavior.sendAfterCopy;
+  id('forwardSettings').hidden=!active;
+  id('forwardInfo').textContent=t('自动按 '+keyName('chat')+' 打开聊天并发送。译文留在剪贴板，可换频道重发。',
+      'Opens chat with '+keyName('chat')+' and sends. The text stays on the clipboard for resending.');
+}
+function overlayFields(section){
+  const pane=(label,valueId,content)=>{
+    const value=el('span');value.id=valueId;
+    const stage=group('preview-surface',art(),content);
+    return group('preview-pane',group('preview-title',el('strong','',label),value),stage);
+  };
+  const sample=el('div');sample.id='sample';
+  const chat=pane(t('聊天悬浮窗','Chat overlay'),'chatAlpha',sample);
+  chat.lastChild.id='preview';
+  const route=el('small'),model=el('small'),sendButton=el('span','action send');
+  route.id='previewRoute';model.id='previewModel';sendButton.id='previewSend';
+  const reply=group('',group('row',el('b','',t('输入翻译','Translate a message')),route),
+    el('div','example',t('等我一下，我们一起走。','Wait for me. Let’s go together.')),
+    group('row',model,el('span','action',t('关闭','Close')),sendButton));
+  reply.id='inputSample';
+  section.append(group('preview-pin',chat,pane(t('输入窗','Input window'),'inputAlpha',reply)));
+  const looks=fold(section,t('外观调整','Appearance'));
+  field(looks,t('背景色','Background'),color('overlay.bgColor'));
+  field(looks,t('不透明度','Opacity'),range('overlay.bgOpacity',0,1,.01));
+  wallpaperFields(looks,'overlay');
+  const faces=['PingFang SC','Microsoft YaHei UI','Microsoft YaHei','SimHei','Segoe UI','Consolas'];
+  const families=faces.map(name=>[name,name==='PingFang SC'?t('苹方',name):name]);
+  for(const [key,label,create] of [
+    ['textColor',t('文字色','Text color'),color],
+    ['fontSize',t('字号','Font size'),path=>range(path,10,48)],
+    ['borderColor',t('边框色','Border color'),color],
+    ['borderThickness',t('边框宽度','Border width'),path=>range(path,0,6,.1)],
+    ['fontFamily',t('字体','Font'),path=>choose(path,families,preview)],
+    ['padding',t('内边距','Padding'),path=>range(path,0,40)],
+    ['cornerRadius',t('圆角','Radius'),path=>range(path,0,32)]
+  ])field(looks,label,create('overlay.'+key));
+  field(looks,t('水平对齐','Horizontal alignment'),choose('overlay.textAlign',[['left',t('左对齐','Left')],['center',t('居中','Center')],['right',t('右对齐','Right')]],preview));
+  field(looks,t('垂直对齐','Vertical alignment'),choose('overlay.verticalAlign',[['center',t('居中','Center')],['top',t('顶部','Top')],['bottom',t('底部','Bottom')]],preview));
+  field(looks,t('超出选区','Overflow'),choose('overlay.overflowMode',[
+    ['expand',t('保留字号，向下延伸（默认）','Keep text size and grow down (default)')],['shrink',t('减小字号以容纳全文','Fit by reducing text size')]],preview,true));
+  field(looks,t('缩字下限','Minimum font size'),choose('overlay.minFontSize',[10,12,13,14,16,18].map(v=>[v,v]),preview));
+  field(looks,t('文字效果','Text'),group('',
+    toggle('overlay.textShadow',t('文字投影','Text shadow'),preview),
+    toggle('overlay.autoScaleFont',t('按选区大小调整字号','Size text with the region'),preview)));
+  restoreColors(looks,'overlay');
+  const delay=number('overlay.autoHideSeconds',0,60,'any');
+  field(section,t('自动隐藏','Auto-hide'),group('row wrap',delay,el('span','hint',t('秒 · 0 常驻','seconds · 0 stays open'))));
+  field(section,t('输入窗不透明度','Input opacity'),range('behavior.inputOpacity',.3,1,.01));
+  field(section,t('显示选项','Display'),group('',
+    toggle('overlay.showStatus',t('显示状态栏','Show status'),preview),
+    toggle('behavior.showLatency',t('显示翻译耗时','Show translation time'),preview),
+    toggle('overlay.clickThrough',t('点击穿透','Click through')),
+    toggle('overlay.excludeFromCapture',t('截图与录制时隐藏','Hide in captures and recordings'))));
+}
+function syncOverlayPhoto(){
+  const own=!!picture('overlay'),follow=!!picture('ui');
+  id('overlayPhotoOptions').hidden=!own&&!follow;
+  id('overlayPhotoReset').textContent=follow?t('跟随界面','Follow interface'):t('移除','Remove');
+  previewBackgrounds();
+}
+function previewBackgrounds(){
+  const box=id('sample'),reply=id('inputSample');
+  if(!box||!reply)return;
+  const s=draft.overlay,own=!!picture('overlay'),follow=!own&&!!picture('ui');
+  const strength=s.wallpaperOpacity*(follow?draft.ui.wallpaperOpacity:1);
+  const bg=validColor(s.bgColor)?s.bgColor:'#18181B';
+  const veil=bg+Math.round((1-strength)*255).toString(16).padStart(2,'0');
+  // The stage already carries the interface photo. Let it show through a
+  // single tint instead of drawing a second, differently cropped copy.
+  box.style.setProperty('--hud-opacity',s.bgOpacity*(follow?1-strength:1));
+  box.style.setProperty('--hud-bg',bg);
+  box.style.setProperty('--hud-image',own?'linear-gradient('+veil+','+veil+'),var(--custom-photo)':'none');
+  const inputMix=s.inputWallpaper?Math.min(.4,strength):0;
+  const shade='rgb(24 24 27 / '+(1-inputMix)+')';
+  reply.style.backgroundColor=follow?shade:'#18181b';
+  reply.style.backgroundImage=own&&s.inputWallpaper?'linear-gradient('+shade+','+shade+'),var(--custom-photo)':'none';
+}
+function previewInput(){
+  const box=id('inputSample');if(!box)return;
+  const {behavior,overlay,prompt}=draft;
+  const alpha=behavior.inputOpacity;
+  box.style.opacity=alpha;
+  id('inputAlpha').textContent=Math.round(alpha*100)+'%';
+  const lang=key=>({auto:t('自动','Auto'),zh:t('中文','Chinese'),en:t('英语','English'),ja:t('日语','Japanese'),ru:t('俄语','Russian'),ko:t('韩语','Korean')})[key]||key;
+  id('previewRoute').textContent=lang(prompt.inputSourceLanguage)+' → '+lang(prompt.inputTargetLanguage);
+  id('previewModel').textContent=engineName();
+  id('previewSend').textContent=behavior.sendAfterCopy?t('翻译并发送','Send'):t('翻译','Translate');
+  previewBackgrounds();
+  box.querySelector('.example').style.fontFamily=overlay.fontFamily==='PingFang SC'?'var(--font)':overlay.fontFamily;
+}
+function preview(){
+  const box=id('sample');if(!box)return;
+  const s=draft.overlay,w=draft.warThunder,mode=draft.prompt.outputMode;
+  previewInput();id('chatAlpha').textContent=Math.round(s.bgOpacity*100)+'%';
+  const size=Math.max(8,Math.round(s.fontSize*(s.autoScaleFont ? 0.75 : 1)));
+  Object.assign(box.style,{color:s.textColor,
+    fontFamily:s.fontFamily==='PingFang SC'?'var(--font)':s.fontFamily,fontSize:size+'px',padding:s.padding+'px',borderRadius:s.cornerRadius+'px',
+    borderColor:s.borderColor+'d7',borderWidth:s.borderThickness+'px',
+    textAlign:s.textAlign,textShadow:s.textShadow?'0 1px 2px #000c':'none'});
+  const rows=group('messages');rows.style.justifyContent=({top:'start',bottom:'end'})[s.verticalAlign]||'center';
+  const samples=[
+    [t('队伍','TEAM'),'PlayerA',t('等我一下。','Wait for me.'),t('Wait for me.','等我一下。')],
+    [t('全体','ALL'),'PlayerB',t('祝大家好运！','Good luck!'),t('Good luck!','祝大家好运！')]
+  ];
+  if(w.enabled)samples.push([t('全体','ALL'),'PlayerC',t('你们也是！','You too!'),t('You too!','你们也是！'),true]);
+  if(w.enabled&&!w.filterRadio)samples.push([t('队伍','TEAM'),'PlayerA',t('注意地图！[D4]','Attention to the map! [D4]'),'',false,true]);
+  samples.forEach(([channel,player,translated,original,enemy,radio])=>{
+    const msg=group('msg'+(w.enabled?' channel':'')+(enemy?' enemy':'')+(radio?' radio':''));
+    if(w.enabled){
+      const badge=el('span','',channel);
+      badge.title=enemy?t('敌方','Enemy'):t('我方','Friendly');
+      msg.append(badge,el('b','',player+':'));
+    }
+    msg.append(mode==='ocr'&&original?original:translated);
+    if(mode==='bilingual'&&original&&translated!==original)msg.append(el('small','',original));
+    rows.append(msg);
+  });
+  box.replaceChildren(rows);
+  if(s.showStatus){
+    const status=el('div','',(draft.behavior.showLatency?'86 ms · ':'')+f8Model());
+    status.id='latency';box.append(status);
+  }
+  if(s.overflowMode==='shrink'&&box.offsetHeight>164)
+    box.style.fontSize=Math.min(size,Math.max(s.minFontSize,size*164/box.offsetHeight))+'px';
+}
+function hotkeyFields(section){
+  field(section,t('翻译热键','Translate hotkey'),binding('translate'));
+  field(section,t('输入热键','Input hotkey'),binding('input'));
+  const regionKey=binding('region');
+  field(section,t('重新选区热键','Select-region hotkey'),group('row wrap',regionKey,button(t('清除','Clear'),()=>{
+    draft.hotkeys.regionVk=draft.hotkeys.regionMods=0;
+    regionKey.textContent=keyName('region');
+  })));
+  const label=hint(regionText());label.id='regionLabel';
+  field(section,t('识别区域','Capture region'),group('row wrap',button(t('重新选区','Select region'),()=>send('pick')),
+    button(t('清除','Clear'),()=>{draft.region={left:0,right:0,top:0,bottom:0,hasRegion:false};label.textContent=regionText();}),label));
+}
+// Derive scroll destinations and the active item from the same layout coordinates.
+// offsetTop ignores the entry animation and the fixed footer never participates.
+function makeNavigation(scroll,links,sections,indicator){
+  let active=-1,animation=0,anchor=null;
+  const offset=i=>sections[i].offsetTop-sections[0].offsetTop;
+  const limit=()=>Math.max(0,scroll.scrollHeight-scroll.clientHeight);
+  function mark(i){
+    if(active===i)return;
+    active=i;
+    links.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+    indicator.style.transform='translateY('+(links[i].offsetTop-links[0].offsetTop)+'px)';
+  }
+  function sync(){
+    if(animation)return;
+    let i=0;
+    if(limit()>0&&scroll.scrollTop>=limit()-1)i=sections.length-1;
+    else while(i+1<sections.length&&offset(i+1)<=scroll.scrollTop+2)i++;
+    mark(i);
+  }
+  const stop=()=>{cancelAnimationFrame(animation);animation=0;anchor=null;};
+  function go(i,instant=false){
+    stop();
+    anchor=i;
+    mark(i);
+    const start=scroll.scrollTop,target=Math.min(limit(),offset(i));
+    if(instant||!motion()||Math.abs(target-start)<1){scroll.scrollTop=target;return;}
+    const begin=performance.now();
+    const frame=now=>{
+      const p=Math.min(1,(now-begin)/320);
+      scroll.scrollTop=start+(Math.min(limit(),offset(i))-start)*(1-(1-p)**3);
+      if(p<1&&motion())animation=requestAnimationFrame(frame);
+      else{animation=0;scroll.scrollTop=Math.min(limit(),offset(i));}
+    };
+    animation=requestAnimationFrame(frame);
+  }
+  scroll.addEventListener('scroll',sync,{passive:true});
+  for(const ev of ['wheel','pointerdown','keydown'])scroll.addEventListener(ev,stop,{passive:true});
+  const seen=new IntersectionObserver(records=>{
+    for(const record of records)if(record.isIntersecting){
+      seen.unobserve(record.target);
+      reveal(record.target);
+    }
+  },{root:scroll});
+  sections.forEach(n=>seen.observe(n));
+  // A hosted WebView may receive its final DPI-adjusted size just after init.
+  // Keep a requested section pinned until the user scrolls or edits the pane.
+  const resized=new ResizeObserver(()=>{
+    if(picker)placePicker();
+    if(anchor!==null&&!animation)go(anchor,true);
+    else sync();
+  });
+  resized.observe(scroll);
+  sections.forEach(n=>resized.observe(n));
+  scroll.scrollTop=savedOffset;
+  sync();
+  return {go,dispose(){stop();seen.disconnect();resized.disconnect();}};
+}
+
+// Editable rows are created once per visit. Filtering toggles visibility only,
+// and counting is incremental even during a multi-hundred-line paste.
+// Group for editing only. The native matchers still see individual aliases,
+// so a hit in one language never injects the other column into the prompt.
+const glossaryAliases=value=>value.split(/\s+\/\s+|[、;；\n]+/).map(s=>s.trim()).filter(Boolean);
+function groupTerms(flat){
+  const byMeaning=new Map(),groups=[];
+  for(const {term,meaning} of flat){
+    const value=term.trim(),label=meaning.trim();
+    if(!value)continue;
+    const key=label.toLowerCase();
+    let g=label&&byMeaning.get(key);
+    if(!g){
+      g={en:[],ru:[],meaning:label};
+      if(label)byMeaning.set(key,g);
+      groups.push(g);
+    }
+    const list=/\p{Script=Cyrillic}/u.test(value)?g.ru:g.en;
+    if(!list.some(alias=>alias.toLowerCase()===value.toLowerCase()))list.push(value);
+  }
+  return groups.map(g=>({en:g.en.join(' / '),ru:g.ru.join(' / '),meaning:g.meaning}));
+}
+function expandGroups(groups){
+  const byTerm=new Map();
+  for(const g of groups){
+    for(const term of [...glossaryAliases(g.en),...glossaryAliases(g.ru)]){
+      byTerm.set(term.toLowerCase(),{term,meaning:g.meaning.trim()});
+    }
+  }
+  return [...byTerm.values()];
+}
+function groupLabel(n){return n+t(' 组',n===1?' group':' groups')}
+function totalLabel(n){return n+t(' 个词条',n===1?' term':' terms')}
+function glossaryQuery(value){
+  return value.normalize('NFKC').toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+}
+let glossaryPreset=[];
+function glossary(){
+  const title=el('h1','',t('黑话','Slang')),badge=el('span');badge.id='count';
+  const head=group('row heading',title,hint(t('同一格的多个写法用「 / 」分隔','Separate aliases with “ / ” in each cell')),badge);
+  const search=el('input');search.id='glossSearch';search.type='search';
+  search.placeholder=t('搜索英语、俄语或中文含义','Search English, Russian or meaning');search.spellcheck=false;
+  search.setAttribute('aria-label',search.placeholder);search.setAttribute('aria-keyshortcuts','Control+f');
+  const loupe=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  loupe.setAttribute('viewBox','0 0 16 16');loupe.setAttribute('width','16');
+  const path=document.createElementNS(loupe.namespaceURI,'path');
+  path.setAttribute('d','M10 6.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-1 3 4.5 4.5');
+  path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-linecap','round');
+  loupe.append(path);
+  const reset=button('×',()=>{search.value='';filter();search.focus()},'ghost');
+  reset.title=t('清除搜索','Clear search');reset.hidden=true;
+  const shortcut=el('kbd','','Ctrl F');
+  const searchBox=group('search flex',loupe,search,shortcut,reset);
+  const labels=[['en',t('英语','English')],['ru',t('俄语','Russian')],['meaning',t('含义','Meaning')]];
+  const header=group('gloss-row gloss-head',...labels.map(([,text])=>el('span','',text)));
+  const rows=group('');rows.id='rows';
+  const empty=el('p','');empty.id='noResults';
+  const table=group('card table',header,rows,empty);
+  function updateCount(){
+    const n=entries.filter(g=>g.en.trim()||g.ru.trim()).length;
+    const visible=search.value.trim()?rows.querySelectorAll('.gloss-row:not([hidden])').length:null;
+    const value=visible===null?groupLabel(n):visible+' / '+groupLabel(n);
+    if(badge.textContent===value)return;
+    if(badge.textContent)reveal(badge,0,5);
+    badge.textContent=value;
+  }
+  function updateEmpty(n){
+    empty.hidden=!!n;rows.hidden=!n;
+    if(!n)empty.textContent=entries.length?t('没有匹配的词条','No matching entries'):t('添加词条，或恢复战雷预设。','Add terms or restore the War Thunder preset.');
+  }
+  function filter(){
+    const q=glossaryQuery(search.value);
+    let n=0;
+    for(const row of rows.children){
+      row.hidden=!!q&&!row.keywords.includes(q);
+      if(!row.hidden)n++;
+    }
+    reset.hidden=!search.value;
+    shortcut.hidden=!!search.value;
+    rows.scrollTop=0;updateEmpty(n);updateCount();
+    rows.getAnimations().forEach(a=>a.cancel());
+    animate(rows,[{opacity:.65},{opacity:1}],120);
+  }
+  function makeRow(g){
+    const row=group('gloss-row');row.entry=g;
+    const index=()=>row.keywords=glossaryQuery([g.en,g.ru,g.meaning].join('\n'));
+    index();
+    for(const [prop,label] of labels){
+      const node=el('textarea');node.rows=1;
+      node.spellcheck=false;node.autocomplete='off';node.setAttribute('aria-label',label);
+      node.value=g[prop];node.title=g[prop]||label;
+      node.oninput=()=>{
+        const wasBlank=!g.en.trim()&&!g.ru.trim();
+        node.title=g[prop]=node.value;index();
+        if(wasBlank!==(!g.en.trim()&&!g.ru.trim()))updateCount();
+      };
+      row.append(node);
+    }
+    const del=button('×',async()=>{
+      const i=entries.indexOf(g);if(i<0)return;
+      entries.splice(i,1);row.inert=true;
+      const anim=animate(row,[{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-16px)'}],160);
+      if(anim)await anim.finished.catch(()=>{});
+      row.remove();
+      if(rows.isConnected){updateEmpty(rows.querySelector('.gloss-row:not([hidden])'));updateCount()}
+    },'delete');
+    del.title=t('删除整组','Delete group');del.setAttribute('aria-label',del.title);
+    row.append(del);
+    return row;
+  }
+  function addRow(){
+    if(search.value){search.value='';filter();}
+    const g={en:'',ru:'',meaning:''},row=makeRow(g);
+    entries.push(g);rows.append(row);updateEmpty(true);
+    rows.scrollTop=rows.scrollHeight;
+    row.firstChild.focus({preventScroll:true});
+    reveal(row,0,-8);
+    animate(row,[{backgroundColor:getComputedStyle(badge).backgroundColor},{backgroundColor:getComputedStyle(row).backgroundColor}],600);
+  }
+  search.oninput=filter;
+  const batchText=el('textarea');batchText.spellcheck=false;
+  batchText.placeholder='hf / have fun | приятной игры | 玩得开心\nGG=打得好';
+  const batch=group('',hint(t('每行一组，用 Tab 或竖线分隔英语、俄语和含义。也支持「词条=含义」。','Use tabs or | between English, Russian and meaning. Term=meaning also works.')),batchText,
+    group('row',button(t('取消','Cancel'),()=>batch.hidden=true),button(t('导入','Import'),importBatch,'primary')));
+  batch.id='batch';batch.hidden=true;slide(batch);
+  function importBatch(){
+    const flat=expandGroups(entries);
+    let n=0,invalid=0;
+    for(const raw of batchText.value.split('\n')){
+      if(!raw.trim())continue;
+      const fields=raw.split(/[\t|｜]/).map(s=>s.trim());
+      if(fields.length===3&&['英语','english'].includes(fields[0].toLowerCase())&&['俄语','russian'].includes(fields[1].toLowerCase()))continue;
+      const old=raw.match(/^(.+?)[=＝](.*)$/);
+      const [en,ru,meaning]=fields.length===3?fields:fields.length===2?[fields[0],'',fields[1]]:old?[old[1],'',old[2].trim()]:['','',''];
+      const added=expandGroups([{en,ru,meaning}]);
+      if(!meaning||!added.length){invalid++;continue}
+      flat.push(...added);n++;
+    }
+    if(n){
+      const unique=new Map(flat.map(g=>[g.term.toLowerCase(),g]));
+      entries=groupTerms([...unique.values()]);
+      search.value='';rows.replaceChildren(...entries.map(makeRow));filter();
+      batchText.value='';batch.hidden=true;
+    }
+    toast(t('已导入 '+n+' 行','Imported '+n+' rows')+(invalid?t('，跳过 '+invalid+' 行无效内容',', skipped '+invalid+' invalid lines'):''));
+  }
+  const clear=button(t('清空','Clear all'),()=>askReplace(false),'ghost');
+  clear.id='clear';
+  const restore=button(t('恢复预设','Restore preset'),()=>askReplace(true));
+  restore.id='restorePreset';restore.disabled=!glossaryPreset.length;
+  const question=el('span'),no=button(t('取消','Cancel'),hideConfirm,'ghost');
+  no.id='confirmCancel';
+  let usePreset=false;
+  const yes=button('',()=>{
+    entries=usePreset?groupTerms(glossaryPreset):[];
+    search.value='';rows.replaceChildren(...entries.map(makeRow));filter();hideConfirm();
+  },'primary');
+  const confirm=group('row wrap',question,yes,no);
+  function askReplace(restoreTerms){
+    usePreset=restoreTerms;
+    const size=groupLabel(groupTerms(glossaryPreset).length);
+    question.textContent=usePreset?t('用战雷预设（'+size+'）替换当前黑话？','Replace current terms with the War Thunder preset ('+size+')?'):t('确认清空？','Clear all?');
+    yes.textContent=usePreset?t('替换','Replace'):t('清空','Clear');
+    toolbar.hidden=batch.hidden=true;confirm.hidden=false;no.focus();
+  }
+  function hideConfirm(){confirm.hidden=true;toolbar.hidden=false;(usePreset?restore:clear).focus()}
+  confirm.id='confirm';confirm.hidden=true;
+  const toolbar=group('row wrap toolbar',searchBox,button(t('添加','Add'),addRow),
+    button(t('批量导入','Batch import'),()=>{batch.hidden=!batch.hidden;if(!batch.hidden)batchText.focus();}),restore,clear);
+  const frag=document.createDocumentFragment();
+  for(const g of entries)frag.append(makeRow(g));
+  rows.append(frag);updateCount();updateEmpty(entries.length);
+  app.append(group('glossary',head,toolbar,confirm,batch,table,footer()));
+  if(motion()&&!replacing)for(let i=0;i<Math.min(15,entries.length);i++)reveal(rows.children[i],i*20,4,160);
+}
+function handleMessage(m){
+  if(!m||typeof m!=='object')return;
+  switch(m.type){
+    case 'init':
+      saved=m.settings;
+      glossaryPreset=m.preset||[];
+      savedImages=m.wallpapers||{};
+      for(const [key,defaults] of Object.entries(appearanceDefaults))saved[key]={...defaults,...saved[key]};
+      saved.prompt.glossary??=[];
+      saved.ui.animations??=true;
+      ready=!!m.ready;connected=!!m.connected;hasKey=!!m.hasKey;icon=m.icon||'';
+      app.inert=saving=false;
+      openPage(m.page||'startup',false,null,true);
+      break;
+    case 'status':
+      ready=!!m.ready;connected=!!m.connected;
+      if(draft){updateHome();updateDownload();}
+      break;
+    case 'page':
+      if(m.page!==page)openPage(m.page,false);
+      break;
+    case 'region':
+      draft.region=m.region;
+      if(page==='startup'){saved.region=clone(m.region);updateHome();}
+      if(id('regionLabel'))id('regionLabel').textContent=regionText();
+      break;
+    case 'progress':
+      download=m;updateDownload();break;
+    case 'result':
+      if(m.action==='theme'){
+        app.inert=saving=false;
+        if(m.error){draft.ui.darkMode=!!saved.ui.darkMode;applyTheme();toast(m.error)}
+        else saved.ui.darkMode=draft.ui.darkMode;
+      }else if(m.action==='feedback'||m.action==='profile'){
+        if(m.error)toast(m.error);
+      }else if(m.action==='download'){
+        download=null;
+        installError=m.error||'';
+        if(!installError)ready=true;
+        updateDownload();updateHome();
+        if(id('install')){if(installError)shake(id('install'));else reveal(id('downloadStatus'));}
+      }else if(m.action==='test'){
+        if(!testing)break;
+        testing=false;testResult=m.error||'';updateTest();
+        if(testResult&&id('test'))shake(id('test'));
+      }else if(m.action==='save'){
+        app.inert=saving=false;
+        if(page==='startup'){
+          if(m.error){openPage('startup',false);toast(m.error);return;}
+          saved=clone(m.settings||draft);draft=clone(saved);updateHome();return;
+        }
+        if(m.error){
+          const feedback=id('feedback');
+          feedback.textContent=m.error;feedback.className='hint error';shake(feedback);
+          break;
+        }
+        hasKey=m.hasKey??(keyInput!==undefined?!!keyInput:hasKey);
+        for(const key of ['ui','overlay'])savedImages[key]=picture(key);
+        saved=clone(m.settings||draft);
+        saved.prompt.glossary??=[];
+        openPage('startup');
+        toast(t('已保存','Saved'));
+      }
+      break;
+  }
+}
+window.wtReceive=handleMessage;
+window.wtSection=n=>{if(Number.isInteger(n)&&n>=1&&n<=7)navigation?.go(n-1,true)};
+bridge?.addEventListener('message',event=>handleMessage(event.data));
+reduce.addEventListener('change',()=>{if(draft)syncPreferences()});
+send('ready');
+</script>
+</body>
+</html>
