@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>空频 Airlink v2.0.9</title>
+<title>空频 Airlink v2.0.10</title>
 <style>
 @font-face { font-family:OverlayPing; src:local("PingFang SC Regular"),local("苹方 常规"); font-weight:400 }
 @font-face { font-family:OverlayPing; src:local("PingFang SC Medium"),local("苹方 中等"); font-weight:500 }
@@ -493,7 +493,7 @@ html.still :not(.motion-switch),html.still :not(.motion-switch):before,html.stil
 </g>
 </defs>
 </svg>
-<main id="app" aria-label="空频 Airlink v2.0.9"></main>
+<main id="app" aria-label="空频 Airlink v2.0.10"></main>
 <div id="choices" role="listbox" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <script>
@@ -621,7 +621,7 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();
     if(e.repeat||[16,17,18,91,92,93,229].includes(e.keyCode))return;
     stopCapture(e.key==='Escape'?0:e.keyCode,e);
-  }else if(e.key==='Escape'&&!e.isComposing&&draft&&!saving){
+  }else if(e.key==='Escape'&&!e.isComposing&&draft&&(!saving||page==='startup')){
     if(picker){e.preventDefault();closePicker();return;}
     if(id('confirm')&&!id('confirm').hidden){id('confirmCancel').click();}
     else if(id('batch')&&!id('batch').hidden){id('batch').hidden=true;}
@@ -673,7 +673,9 @@ function render(next,notify=true,section=null,initial=false){
     if(notify)send('page',{page});
   };
   replacing=switching;
-  if(switching&&document.startViewTransition){
+  // A full-page transition snapshot intercepts clicks until the fade ends.
+  // Paint the live home controls immediately and fade them in place instead.
+  if(switching&&next!=='startup'&&document.startViewTransition){
     const view=document.startViewTransition(paint);
     transition=view;
     // Rapid back/forward navigation can legitimately skip the older snapshot.
@@ -681,7 +683,10 @@ function render(next,notify=true,section=null,initial=false){
     view.finished.finally(()=>{if(seq===routeSerial){transition=null;replacing=false}});
   }else{
     paint();
-    if(switching)animate(app.firstElementChild,[{opacity:.82,transform:'translateY(5px)'},{opacity:1,transform:'none'}],170);
+    if(switching){
+      const from=next==='startup'?{opacity:.82}:{opacity:.82,transform:'translateY(5px)'};
+      animate(app.firstElementChild,[from,{opacity:1,transform:'none'}],170);
+    }
     replacing=false;
   }
 }
@@ -700,6 +705,17 @@ function cancel(){
   if(page==='glossary'&&glossaryParent==='settings')render('settings');
   else openPage('startup');
 }
+function setSaving(active){
+  saving=active;
+  // Home changes are saved in the background. Keep Start reachable even
+  // before the host acknowledges a change, without allowing a second edit.
+  app.inert=active&&page!=='startup';
+  if(page==='startup'){
+    for(const item of app.querySelectorAll('.home-inner > :not(.home-actions), .home-actions > :not(#startButton)')){
+      item.inert=active;
+    }
+  }
+}
 function save(){
   if(saving)return;
   if(readingImage){toast(t('请等图片处理完成','Please wait for image processing'));return}
@@ -714,11 +730,10 @@ function save(){
     if(fold)expose(fold);
     invalid.reportValidity();invalid.focus();return;
   }
-  saving=true;
+  setSaving(true);
   resetTest();
   stopCapture();
   id('feedback').textContent=t('正在保存…','Saving…');
-  app.inert=true;
   send('save',{settings:draft,apiKey:keyInput,wallpapers:pendingImages});
 }
 function footer(){
@@ -746,8 +761,7 @@ function saveHome(){
   if(!draft.local.enabled&&!hasKey&&saved.local.enabled){
     render('settings',true,1);return;
   }
-  saving=true;
-  app.inert=true;
+  setSaving(true);
   send('save',{settings:draft});
 }
 let themeTimer;
@@ -759,7 +773,7 @@ function changeTheme(dark,commit=false){
   themeTimer=setTimeout(()=>root.classList.remove('theme-change'),250);
   draft.ui.darkMode=dark;
   applyTheme();
-  if(commit)app.inert=saving=true;
+  if(commit)setSaving(true);
   send('theme',{active:dark,commit});
 }
 function themeButton(){
@@ -823,11 +837,12 @@ function startup(){
   const startupSwitch=toggle('behavior.showStartupWindow',t('启动时显示本页','Show on startup'),show=>{
     saved.behavior.showStartupWindow=show;send('startup',{show});
   });
+  const start=button(t('开始使用','Start'),()=>send('hide'),'primary');
+  start.id='startButton';
   const actions=group('row wrap home-actions',startupSwitch,contact(),
     button(t('设置','Settings'),()=>openPage('settings')),
     button(t('黑话','Slang'),()=>openPage('glossary')),
-    button(t('设置识别区域','Select region'),()=>send('pick')),
-    button(t('开始使用','Start'),()=>send('hide'),'primary'));
+    button(t('设置识别区域','Select region'),()=>send('pick')),start);
   inner.append(hero,status,actions);
   home.append(inner);app.append(home);
   updateHome();
@@ -1870,7 +1885,7 @@ function handleMessage(m){
       saved.ui.animations??=true;
       saved.ui.autoUpdate??=true;
       ready=!!m.ready;connected=!!m.connected;hasKey=!!m.hasKey;icon=m.icon||'';
-      app.inert=saving=false;
+      setSaving(false);
       openPage(m.page||'startup',false,null,true);
       break;
     case 'update':
@@ -1891,7 +1906,7 @@ function handleMessage(m){
       download=m;updateDownload();break;
     case 'result':
       if(m.action==='theme'){
-        app.inert=saving=false;
+        setSaving(false);
         if(m.error){draft.ui.darkMode=!!saved.ui.darkMode;applyTheme();toast(m.error)}
         else saved.ui.darkMode=draft.ui.darkMode;
       }else if(m.action==='feedback'||m.action==='profile'){
@@ -1907,7 +1922,7 @@ function handleMessage(m){
         testing=0;testResult=m.error||'';retryAt=m.retryAt||0;updateTest();
         if(testResult&&id('test'))shake(id('test'));
       }else if(m.action==='save'){
-        app.inert=saving=false;
+        setSaving(false);
         if(page==='startup'){
           if(m.error){openPage('startup',false);toast(m.error);return;}
           saved=clone(m.settings||draft);draft=clone(saved);updateHome();return;

@@ -1,10 +1,12 @@
-# 空频 Airlink 使用与构建指南 v2.0.9
+# 空频 Airlink 使用与构建指南 v2.0.10
 
 适用于 Windows x64。应用在普通用户权限下运行。F5、F8、托盘和选区使用 Win32，启动页、设置和黑话使用 WebView2。界面、图标和 OCR 推理库已打包进程序。运行不需要安装 Go、.NET 或 Python。打开管理界面需要 Microsoft Edge WebView2 Runtime。
 
 ## 运行
 
-运行 `空频 Airlink v2.0.9.exe`。启动页提供三步设置，右侧可以直接切换本地或云端、选择静默或按键翻译、录制聊天和输入热键。修改立即保存。下方显示数据源、识别区域和黑话开关。双击托盘图标可重新打开，右键选择「退出」可完全关闭。以 `--tray` 启动时，管理界面按需加载。
+运行 `空频 Airlink v2.0.10.exe`。启动页提供三步设置，可以切换本地或云端、选择静默或按键翻译、录制聊天和输入热键。修改立即保存。下方显示数据源、识别区域和黑话开关。
+
+点击「开始使用」、在首页按 Esc 或点击窗口右上角的 × 可收进系统托盘。快捷键继续生效。双击托盘图标可重新打开，右键选择「退出」可完全关闭。以 `--tray` 启动时，管理界面按需加载。
 
 - F5 显示最近的战雷聊天，再按一次隐藏。F8 打开输入翻译。两者使用各自的目标语言，共用已保存的翻译引擎。切换引擎会清除旧译文。
 - 在「设置 → 04 聊天数据源」选择静默或按键翻译，修改后按「保存」。F5 和 F8 只是默认值，界面会显示实际按键。最近消息数可以设置为任意正整数，默认 6 条。受屏幕空间限制，超长内容优先显示最新消息。
@@ -42,13 +44,13 @@ $env:CGO_ENABLED = '0'
 go mod verify
 go vet ./...
 go test -v -count=1 ./...
-go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\空频 Airlink v2.0.9.exe" .
-& ".\build\空频 Airlink v2.0.9.exe" --selftest .\build\selftest --headless | Out-Null
-& ".\build\空频 Airlink v2.0.9.exe" --demo-startup .\build\startup.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.9.exe" --demo-settings .\build\overlay-settings.png --section 6 --lang en | Out-Null
-& ".\build\空频 Airlink v2.0.9.exe" --demo-glossary .\build\glossary.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.9.exe" --demo-input .\build\input.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.9.exe" --demo-compose .\build\overlay.png 460 180 --lang zh | Out-Null
+go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\空频 Airlink v2.0.10.exe" .
+& ".\build\空频 Airlink v2.0.10.exe" --selftest .\build\selftest --headless | Out-Null
+& ".\build\空频 Airlink v2.0.10.exe" --demo-startup .\build\startup.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.10.exe" --demo-settings .\build\overlay-settings.png --section 6 --lang en | Out-Null
+& ".\build\空频 Airlink v2.0.10.exe" --demo-glossary .\build\glossary.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.10.exe" --demo-input .\build\input.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.10.exe" --demo-compose .\build\overlay.png 460 180 --lang zh | Out-Null
 ```
 
 使用独立的资源副本跑集成测试。WT_TEST_MODEL_DIR 指向含有 models、runtime、ocr 的 local 副本，WT_OCR_TEST_DIR 指向其中的 ocr。WT_TRAY_SMOKE 设为 1 可在未运行本程序的交互式 Windows 桌面验证托盘注册和退出。未提供相应环境时会跳过这三项。测试使用本机临时端口和合成聊天，无需实际对局或云端密钥。
@@ -56,9 +58,9 @@ go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\�
 ## 发布正式版
 
 1. 在 `internal/release/release.go` 更新 `Version`，同步 `web/index.html`、`winres/winres.json` 和文档。用 `go-winres make --arch amd64` 重建资源，执行上面的测试与构建。
-2. 将带版本号的 EXE、`LICENSE`、`THIRD-PARTY-NOTICES.txt` 放在压缩包根目录，保留 `resources/ocr/LICENSE` 和 `resources/ocr/ThirdPartyNotices.txt`。包名为 `Airlink-windows-x64-v2.0.9.zip`，后续版本替换末尾版本号。另生成 `SHA256SUMS-v2.0.9.txt`。
+2. 将带版本号的 EXE、`LICENSE`、`THIRD-PARTY-NOTICES.txt` 放在压缩包根目录，保留 `resources/ocr/LICENSE` 和 `resources/ocr/ThirdPartyNotices.txt`。包名为 `Airlink-windows-x64-v2.0.10.zip`，后续版本替换末尾版本号。另生成 `SHA256SUMS-v2.0.10.txt`。
 3. 维护者在原 Windows 用户下用已有的外部签名密钥生成清单。将 `$keyPath` 设为受 DPAPI 保护的密钥绝对路径，`$releaseDir` 设为压缩包所在目录，`$exePath` 指向打包用的 EXE，执行 `go run ./cmd/signupdate -key $keyPath -dir $releaseDir -exe $exePath`。密钥留在仓库外，不随源码或版本发布。重新生成密钥会导致旧客户端无法验证新清单。
-4. 创建对应的 GitHub 标签和发行草稿，上传 ZIP、校验文件和 `Airlink-update-v2.0.9.json`。核对文件后再设为最新正式版。签名后若重新打包，需要重新计算校验值并签名。
+4. 创建对应的 GitHub 标签和发行草稿，上传 ZIP、校验文件和 `Airlink-update-v2.0.10.json`。核对文件后再设为最新正式版。签名后若重新打包，需要重新计算校验值并签名。
 
 ## 源码
 

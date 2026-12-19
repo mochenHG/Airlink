@@ -248,13 +248,14 @@ func (a *desktop) showPanel() {
 	}
 }
 func (a *desktop) hidePanel() {
+	// Hide the host first so WebView focus changes cannot reactivate it.
+	a.panel.visible = false
+	win.ShowWindow(a.root, win.SW_HIDE)
 	a.setCaptureKey(false)
 	a.panel.cancelTest()
-	a.panel.visible = false
 	if a.panel.view != nil {
 		a.panel.view.Hide()
 	}
-	win.ShowWindow(a.root, win.SW_HIDE)
 }
 func (p *controlPanel) result(action string, err error) {
 	message := ""
