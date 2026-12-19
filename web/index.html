@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>空频 Airlink v2.0.8</title>
+<title>空频 Airlink v2.0.9</title>
 <style>
 @font-face { font-family:OverlayPing; src:local("PingFang SC Regular"),local("苹方 常规"); font-weight:400 }
 @font-face { font-family:OverlayPing; src:local("PingFang SC Medium"),local("苹方 中等"); font-weight:500 }
@@ -493,7 +493,7 @@ html.still :not(.motion-switch),html.still :not(.motion-switch):before,html.stil
 </g>
 </defs>
 </svg>
-<main id="app" aria-label="空频 Airlink v2.0.8"></main>
+<main id="app" aria-label="空频 Airlink v2.0.9"></main>
 <div id="choices" role="listbox" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <script>
@@ -510,7 +510,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const motion=()=>draft.ui.animations!==false && !reduce.matches;
 const ease='cubic-bezier(.2,.7,.2,1)';
 let saved,draft,page='startup',ready=false,connected=false,hasKey=false,icon='';
-let keyInput,testing=false,saving=false,download=null,testResult=null,installError='',toastTimer;
+let keyInput,testing=0,testSequence=0,testDeadline=0,saving=false,download=null,testResult=null,installError='',toastTimer;
 let retryAt=0,retryTimer;
 let releaseInfo={};
 let glossaryParent='startup',entries=[],savedOffset=0,capture=null,navigation=null;
@@ -1369,9 +1369,17 @@ function cloudFields(engine){
   secret.oninput=()=>{keyInput=secret.value.trim()||undefined};
   cloud.addEventListener('input',resetTest);
   const test=button(t('测试连接','Test connection'),()=>{
+    if(testing){resetTest();return}
     const invalid=cloud.querySelector('input:invalid');
     if(invalid){const d=invalid.closest('details');if(d)expose(d);invalid.reportValidity();return}
-    testing=true;testResult=null;updateTest();send('test',{settings:draft,apiKey:keyInput});
+    // Only send the cloud fields. An unfinished edit elsewhere in the
+    // form must not block the probe or send extra content with it.
+    const settings={ui:{language:draft.ui.language},local:{enabled:false},api:draft.api};
+    keyInput=secret.value.trim()||undefined;
+    testing=++testSequence;
+    testDeadline=Date.now()+Math.min(15,draft.api.timeoutSeconds)*1000;
+    testResult=null;updateTest();
+    send('test',{testID:testing,settings,apiKey:keyInput});
   });test.id='test';
   const result=hint('');result.id='testStatus';result.setAttribute('role','status');
   field(cloud,'API Key',group('',group('row',secret,test),result));
@@ -1389,15 +1397,27 @@ function cloudFields(engine){
   if(cloud.hidden)cloud.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);
   updateTest();
 }
+function cancelTest(){
+  if(!testing)return;
+  const testID=testing;
+  testing=0;
+  send('cancelTest',{testID});
+}
 function resetTest(){
-  if(testing)send('cancelTest');
-  testing=false;testResult=null;retryAt=0;
+  cancelTest();
+  testResult=null;retryAt=0;
   updateTest();
 }
 function updateTest(){
   clearTimeout(retryTimer);
-  if(!id('test'))return;
-  const seconds=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+  const now=Date.now(),remaining=Math.ceil((testDeadline-now)/1000);
+  if(testing){
+    if(remaining<=0){
+      cancelTest();
+      testResult=t('连接测试超时，请检查网络或代理后重试。','Connection test timed out. Check the network or proxy and retry.');
+    }else retryTimer=setTimeout(updateTest,1000);
+  }
+  const seconds=Math.max(0,Math.ceil((retryAt-now)/1000));
   if(retryAt){
     if(seconds){
       testResult=t('API HTTP 429 · 服务限流，'+seconds+' 秒后可重试','API HTTP 429 · Rate limited. Retry in '+seconds+'s');
@@ -1406,11 +1426,12 @@ function updateTest(){
       retryAt=0;testResult=null;
     }
   }
-  id('test').disabled=testing||seconds>0;
-  id('test').textContent=testing?t('测试中…','Testing…'):t('测试连接','Test connection');
-  id('test').classList.toggle('breath',testing);
-  id('testStatus').textContent=testResult===null?'':testResult||t('✓ 连接成功','✓ Connected');
-  id('testStatus').className='hint '+(testResult?'error':'success');
+  if(!id('test'))return;
+  id('test').disabled=seconds>0;
+  id('test').textContent=testing?t('取消测试','Cancel test'):t('测试连接','Test connection');
+  id('testStatus').textContent=testing?t('正在测试连接，剩余 '+remaining+' 秒','Testing connection · '+remaining+'s left'):
+    testResult===null?'':testResult||t('✓ 连接成功','✓ Connected');
+  id('testStatus').className='hint'+(testing?'':testResult?' error':' success');
 }
 function updateDownload(){
   if(!id('install'))return;
@@ -1882,8 +1903,8 @@ function handleMessage(m){
         updateDownload();updateHome();
         if(id('install')){if(installError)shake(id('install'));else reveal(id('downloadStatus'));}
       }else if(m.action==='test'){
-        if(!testing)break;
-        testing=false;testResult=m.error||'';retryAt=m.retryAt||0;updateTest();
+        if(!testing||m.testID!==testing)break;
+        testing=0;testResult=m.error||'';retryAt=m.retryAt||0;updateTest();
         if(testResult&&id('test'))shake(id('test'));
       }else if(m.action==='save'){
         app.inert=saving=false;

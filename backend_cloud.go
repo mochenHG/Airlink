@@ -152,7 +152,7 @@ func (b *Backend) cloud(ctx context.Context, messages []map[string]any) (string,
 
 // Server messages may echo credentials or include the entire request. Only
 // show local, actionable diagnostics and the HTTP status in the game.
-func (b *Backend) cloudStatusError(code int) error {
+func (b *Backend) cloudStatusError(code int, endpoint *url.URL) error {
 	t := b.localize
 	var msg string
 	switch code {
@@ -160,6 +160,14 @@ func (b *Backend) cloudStatusError(code int) error {
 		msg = t("请核对模型名称、输入类型和请求参数", "Check the model name, input type and parameters")
 	case http.StatusUnauthorized:
 		msg = t("认证失败，请核对 API 地址并重新粘贴完整密钥", "Authentication failed. Check the API URL and paste the full key again")
+		// Suggest the alternate official route only. Never retry a rejected
+		// credential or change the destination on the user's behalf.
+		if endpoint.Scheme == "https" && strings.EqualFold(strings.TrimSuffix(endpoint.Hostname(), "."), "api.deepseek.com") &&
+			(endpoint.Port() == "" || endpoint.Port() == "443") && endpoint.RawQuery == "" &&
+			endpoint.EscapedPath() == "/chat/completions" {
+			msg = t("认证失败。可尝试 https://api.deepseek.com/v1 并重填完整密钥。",
+				"Try https://api.deepseek.com/v1 and re-enter your API key.")
+		}
 	case http.StatusForbidden:
 		msg = t("请检查 API Key 和模型权限", "Check your API key and model permissions")
 	case http.StatusPaymentRequired:
@@ -204,7 +212,7 @@ func (b *Backend) sendCloud(ctx context.Context, endpoint *url.URL, key string, 
 		return "", false, b.rateError(until)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", resp.StatusCode >= 500, b.cloudStatusError(resp.StatusCode)
+		return "", resp.StatusCode >= 500, b.cloudStatusError(resp.StatusCode, endpoint)
 	}
 	var reply struct {
 		Choices []struct {
@@ -215,6 +223,9 @@ func (b *Backend) sendCloud(ctx context.Context, endpoint *url.URL, key string, 
 	}
 	invalid := errors.New(b.localize("云端响应格式异常，请核对 API 地址和模型名称", "Invalid API response. Check the URL and model ID."))
 	if err = json.NewDecoder(io.LimitReader(resp.Body, 8<<20)).Decode(&reply); err != nil || reply.Error != nil {
+		if ctx.Err() != nil {
+			return "", false, ctx.Err()
+		}
 		return "", false, invalid
 	}
 	var text string

@@ -29,13 +29,14 @@ type controlPanel struct {
 	ready, loading, visible bool
 	connected               bool
 	testCancel              context.CancelFunc
-	testGeneration          uint64
+	testID                  uint64
 	sender                  *edge.ICoreWebView2
 	demoFile                string
 	demoSection             int
 }
 type request struct {
 	Action       string
+	TestID       uint64
 	Page         string
 	Settings     Settings
 	APIKey       *string
@@ -142,7 +143,15 @@ func (a *desktop) openPanel(page string) {
 			}
 			var req request
 			if err := json.Unmarshal([]byte(message), &req); err != nil {
-				log.Print("UI request: ", err)
+				// A bad numeric field can reject an otherwise valid JSON
+				// message. Settle the UI without echoing any request data.
+				log.Printf("Invalid UI request (%T)", err)
+				if req.Action == "test" || req.Action == "save" {
+					a.post(func() {
+						p.send(packet{"type": "result", "action": req.Action, "testID": req.TestID,
+							"error": a.s.tr("请检查输入的数字格式和范围。", "Check the number formats and ranges.")})
+					})
+				}
 				return
 			}
 			if a.demo && p.sender == nil {
@@ -253,6 +262,9 @@ func (p *controlPanel) result(action string, err error) {
 		message = err.Error()
 	}
 	result := packet{"type": "result", "action": action, "error": message}
+	if action == "test" {
+		result["testID"] = p.testID
+	}
 	var limit *rateLimitError
 	if errors.As(err, &limit) {
 		result["retryAt"] = limit.until.UnixMilli()
@@ -264,7 +276,6 @@ func (p *controlPanel) cancelTest() {
 	if p.testCancel != nil {
 		p.testCancel()
 		p.testCancel = nil
-		p.testGeneration++
 	}
 }
 
@@ -331,9 +342,12 @@ func (a *desktop) handle(req request) {
 			a.s = next
 		}
 	case "cancelTest":
-		p.cancelTest()
+		if req.TestID == p.testID {
+			p.cancelTest()
+		}
 	case "save", "test":
 		p.cancelTest()
+		p.testID = req.TestID
 		s := req.Settings
 		s.normalize()
 		if req.Action == "save" {
@@ -361,16 +375,18 @@ func (a *desktop) handle(req request) {
 			return
 		}
 		if req.Action == "test" {
-			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			p.testCancel = cancel
-			generation := p.testGeneration
 			go func() {
 				defer cancel()
 				test := NewBackend(s, a.local)
 				defer test.Close()
 				err := test.Test(ctx)
+				if errors.Is(err, context.DeadlineExceeded) {
+					err = errors.New(s.tr("连接测试超时，请检查网络或代理后重试。", "Connection test timed out. Check the network or proxy and retry."))
+				}
 				a.post(func() {
-					if p.testGeneration == generation {
+					if p.testCancel != nil && req.TestID == p.testID {
 						p.testCancel = nil
 						p.result("test", err)
 					}

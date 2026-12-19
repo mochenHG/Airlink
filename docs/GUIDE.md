@@ -1,10 +1,10 @@
-# 空频 Airlink 使用与构建指南 v2.0.8
+# 空频 Airlink 使用与构建指南 v2.0.9
 
 适用于 Windows x64。应用在普通用户权限下运行。F5、F8、托盘和选区使用 Win32，启动页、设置和黑话使用 WebView2。界面、图标和 OCR 推理库已打包进程序。运行不需要安装 Go、.NET 或 Python。打开管理界面需要 Microsoft Edge WebView2 Runtime。
 
 ## 运行
 
-运行 `空频 Airlink v2.0.8.exe`。启动页提供三步设置，右侧可以直接切换本地或云端、选择静默或按键翻译、录制聊天和输入热键。修改立即保存。下方显示数据源、识别区域和黑话开关。双击托盘图标可重新打开，右键选择「退出」可完全关闭。以 `--tray` 启动时，管理界面按需加载。
+运行 `空频 Airlink v2.0.9.exe`。启动页提供三步设置，右侧可以直接切换本地或云端、选择静默或按键翻译、录制聊天和输入热键。修改立即保存。下方显示数据源、识别区域和黑话开关。双击托盘图标可重新打开，右键选择「退出」可完全关闭。以 `--tray` 启动时，管理界面按需加载。
 
 - F5 显示最近的战雷聊天，再按一次隐藏。F8 打开输入翻译。两者使用各自的目标语言，共用已保存的翻译引擎。切换引擎会清除旧译文。
 - 在「设置 → 04 聊天数据源」选择静默或按键翻译，修改后按「保存」。F5 和 F8 只是默认值，界面会显示实际按键。最近消息数可以设置为任意正整数，默认 6 条。受屏幕空间限制，超长内容优先显示最新消息。
@@ -29,7 +29,9 @@
 - 从 v2.0.8 起默认在启动约 12 秒后检查 GitHub 的最新正式版，之后每 6 小时检查一次。网络或校验失败时保持当前版本，约 1 小时后重试。可在「设置 → 01 界面」检查更新，或关闭「自动更新」后保存。更新检查无需云端密钥。
 - 客户端核对 Ed25519 签名及 ZIP、EXE 的 SHA-256。校验通过后，收起管理界面、聊天悬浮窗和输入窗，等待翻译和资源下载结束。程序会自动更换带版本号的 EXE 并重启到托盘。若新进程未能确认启动，程序会尝试恢复旧版。自建快捷方式需改指向新版文件。
 - DeepSeek 的 API 地址填 `https://api.deepseek.com`。密钥管理页只用于创建密钥，误填后空频会在发出请求前拦截。更换地址后须重新填密钥，只粘贴密钥本身。
-- **401** 表示认证失败。核对地址和完整密钥，确认密钥仍有效。**429** 表示服务限流。等「测试连接」倒计时结束再试。空频优先按服务端的 `Retry-After` 等待，未给出有效时间时等 30 秒。测试、聊天、截图和输入翻译共享同一服务的等待时间。
+- 「测试连接」最多等待 15 秒，可随时取消。测试不保存配置，确认可用后再点「保存」。翻译仍按「请求参数与提示词」中配置的超时时间执行。
+- **401** 表示认证失败。请先核对地址和完整密钥。使用 DeepSeek 默认地址时也可尝试 `https://api.deepseek.com/v1`，更改地址后需重新粘贴密钥。空频不会自动切换地址或重发被拒绝的请求。
+- **429** 表示服务限流。等「测试连接」倒计时结束再试。空频优先按服务端的 `Retry-After` 等待，未给出有效时间时等 30 秒。测试、聊天、截图和输入翻译共享同一服务的等待时间。
 
 ## 编译和验证
 
@@ -40,13 +42,13 @@ $env:CGO_ENABLED = '0'
 go mod verify
 go vet ./...
 go test -v -count=1 ./...
-go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\空频 Airlink v2.0.8.exe" .
-& ".\build\空频 Airlink v2.0.8.exe" --selftest .\build\selftest --headless | Out-Null
-& ".\build\空频 Airlink v2.0.8.exe" --demo-startup .\build\startup.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.8.exe" --demo-settings .\build\overlay-settings.png --section 6 --lang en | Out-Null
-& ".\build\空频 Airlink v2.0.8.exe" --demo-glossary .\build\glossary.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.8.exe" --demo-input .\build\input.png --lang zh | Out-Null
-& ".\build\空频 Airlink v2.0.8.exe" --demo-compose .\build\overlay.png 460 180 --lang zh | Out-Null
+go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\空频 Airlink v2.0.9.exe" .
+& ".\build\空频 Airlink v2.0.9.exe" --selftest .\build\selftest --headless | Out-Null
+& ".\build\空频 Airlink v2.0.9.exe" --demo-startup .\build\startup.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.9.exe" --demo-settings .\build\overlay-settings.png --section 6 --lang en | Out-Null
+& ".\build\空频 Airlink v2.0.9.exe" --demo-glossary .\build\glossary.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.9.exe" --demo-input .\build\input.png --lang zh | Out-Null
+& ".\build\空频 Airlink v2.0.9.exe" --demo-compose .\build\overlay.png 460 180 --lang zh | Out-Null
 ```
 
 使用独立的资源副本跑集成测试。WT_TEST_MODEL_DIR 指向含有 models、runtime、ocr 的 local 副本，WT_OCR_TEST_DIR 指向其中的 ocr。WT_TRAY_SMOKE 设为 1 可在未运行本程序的交互式 Windows 桌面验证托盘注册和退出。未提供相应环境时会跳过这三项。测试使用本机临时端口和合成聊天，无需实际对局或云端密钥。
@@ -54,9 +56,9 @@ go build -buildvcs=false -trimpath -ldflags="-H=windowsgui -s -w" -o ".\build\�
 ## 发布正式版
 
 1. 在 `internal/release/release.go` 更新 `Version`，同步 `web/index.html`、`winres/winres.json` 和文档。用 `go-winres make --arch amd64` 重建资源，执行上面的测试与构建。
-2. 将带版本号的 EXE、`LICENSE`、`THIRD-PARTY-NOTICES.txt` 放在压缩包根目录，保留 `resources/ocr/LICENSE` 和 `resources/ocr/ThirdPartyNotices.txt`。包名为 `Airlink-windows-x64-v2.0.8.zip`，后续版本替换末尾版本号。另生成 `SHA256SUMS-v2.0.8.txt`。
+2. 将带版本号的 EXE、`LICENSE`、`THIRD-PARTY-NOTICES.txt` 放在压缩包根目录，保留 `resources/ocr/LICENSE` 和 `resources/ocr/ThirdPartyNotices.txt`。包名为 `Airlink-windows-x64-v2.0.9.zip`，后续版本替换末尾版本号。另生成 `SHA256SUMS-v2.0.9.txt`。
 3. 维护者在原 Windows 用户下用已有的外部签名密钥生成清单。将 `$keyPath` 设为受 DPAPI 保护的密钥绝对路径，`$releaseDir` 设为压缩包所在目录，`$exePath` 指向打包用的 EXE，执行 `go run ./cmd/signupdate -key $keyPath -dir $releaseDir -exe $exePath`。密钥留在仓库外，不随源码或版本发布。重新生成密钥会导致旧客户端无法验证新清单。
-4. 创建对应的 GitHub 标签和发行草稿，上传 ZIP、校验文件和 `Airlink-update-v2.0.8.json`。核对文件后再设为最新正式版。签名后若重新打包，需要重新计算校验值并签名。
+4. 创建对应的 GitHub 标签和发行草稿，上传 ZIP、校验文件和 `Airlink-update-v2.0.9.json`。核对文件后再设为最新正式版。签名后若重新打包，需要重新计算校验值并签名。
 
 ## 源码
 

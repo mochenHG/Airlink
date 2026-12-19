@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -9,6 +10,87 @@ import (
 	"testing"
 	"time"
 )
+
+func TestDeepSeekUnauthorizedAdvice(t *testing.T) {
+	const alternate = "https://api.deepseek.com/v1"
+	for _, tc := range []struct {
+		base    string
+		status  int
+		suggest bool
+	}{
+		{"", 401, true},
+		{"https://api.deepseek.com/", 401, true},
+		{"https://API.DeepSeek.com:443/chat/completions/", 401, true},
+		{alternate, 401, false},
+		{alternate + "/chat/completions", 401, false},
+		{"https://api.deepseek.com/beta", 401, false},
+		{"https://api.deepseek.com:8443", 401, false},
+		{"https://api.deepseek.com?project=private", 401, false},
+		{"https://api.deepseek.com.example.org", 401, false},
+		{"https://api.deepseek.com", 403, false},
+	} {
+		for _, lang := range []string{"zh", "en"} {
+			s := baseSettings()
+			s.UI.Language = lang
+			s.API.BaseURL = tc.base
+			endpoint, err := s.cloudURL()
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := endpoint.String()
+			b := Backend{settings: s}
+			msg := b.cloudStatusError(tc.status, endpoint).Error()
+			if strings.Contains(msg, alternate) != tc.suggest || strings.Contains(msg, "private") ||
+				b.settings.API.BaseURL != tc.base || endpoint.String() != before {
+				t.Fatalf("wrong hint or changed destination for %q: %s", tc.base, msg)
+			}
+		}
+	}
+	if baseSettings().API.BaseURL != "https://api.deepseek.com" {
+		t.Fatal("existing default must stay unchanged")
+	}
+}
+
+func TestCloudProbeCancellationAfterHeaders(t *testing.T) {
+	for _, cancelEarly := range []bool{true, false} {
+		ready := make(chan struct{})
+		release := make(chan struct{})
+		s := mockCloud(t, func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(http.StatusOK)
+			w.(http.Flusher).Flush()
+			close(ready)
+			select {
+			case <-release:
+			case <-r.Context().Done():
+			}
+		})
+		b := NewBackend(s, t.TempDir())
+		defer b.Close()
+		defer close(release)
+		ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+		defer cancel()
+		done := make(chan error, 1)
+		go func() { done <- b.Test(ctx) }()
+		select {
+		case <-ready:
+		case <-ctx.Done():
+			t.Fatal("test server did not respond")
+		}
+		want := context.DeadlineExceeded
+		if cancelEarly {
+			cancel()
+			want = context.Canceled
+		}
+		select {
+		case err := <-done:
+			if !errors.Is(err, want) {
+				t.Fatalf("got %v, want %v", err, want)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("probe left waiting after cancellation")
+		}
+	}
+}
 
 func TestAPIWebsiteIsRejectedBeforeSecrets(t *testing.T) {
 	s := baseSettings()

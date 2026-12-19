@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	Version   = "2.0.8"
+	Version   = "2.0.9"
 	PublicKey = "0acb0a1c289c423b7e2a96e41bef1750b2b9a624abf30478d7d2837f0a16c5cb"
 	Product   = "空频 Airlink"
 )
