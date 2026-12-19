@@ -388,7 +388,7 @@ func (h *chatHUD) present(a *desktop, rows []ChatLine, msg, status string, bad, 
 		style |= win.WS_EX_TRANSPARENT
 	}
 	if h.window == 0 {
-		h.window = createWindow(appName+a.s.tr(" · 聊天译文", " · Chat"), win.WS_POPUP, style, 0)
+		h.window = createWindow(windowTitle(a.s.tr("聊天译文", "Chat")), win.WS_POPUP, style, 0)
 	} else {
 		win.SetWindowLong(h.window, win.GWL_EXSTYLE, int32(style))
 	}

@@ -106,7 +106,7 @@ func (p *regionPicker) start(a *desktop) {
 	p.x = int(win.GetSystemMetrics(76))
 	p.y = int(win.GetSystemMetrics(77))
 	p.dragging = false
-	p.window = createWindow(appName+a.s.tr(" · 选区", " · Region"), win.WS_POPUP, win.WS_EX_TOPMOST|win.WS_EX_TOOLWINDOW|win.WS_EX_LAYERED, 0)
+	p.window = createWindow(windowTitle(a.s.tr("选区", "Region")), win.WS_POPUP, win.WS_EX_TOPMOST|win.WS_EX_TOOLWINDOW|win.WS_EX_LAYERED, 0)
 	native("SetLayeredWindowAttributes", uintptr(p.window), 0, 148, 2)
 	win.SetWindowPos(p.window, win.HWND_TOPMOST, int32(p.x), int32(p.y), win.GetSystemMetrics(78), win.GetSystemMetrics(79), win.SWP_SHOWWINDOW)
 	win.SetForegroundWindow(p.window)

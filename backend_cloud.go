@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/tls"
-
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,24 +19,33 @@ import (
 
 const defaultCloudURL = "https://api.deepseek.com"
 
-// Append the route only to the path. A provider may require a custom prefix
-// and a version query string, or supply a complete Chat Completions URL.
-func (cfg APIOptions) endpoint() string {
+// Check the destination before unprotecting a key, including on old profiles.
+// Never silently redirect a credential entered for a different host.
+func (s Settings) cloudURL() (*url.URL, error) {
+	cfg := s.API
 	base := strings.TrimSpace(cfg.BaseURL)
 	if base == "" {
 		base = defaultCloudURL
 	}
 	u, err := url.Parse(base)
 	if err != nil || u.Hostname() == "" || u.User != nil || u.Fragment != "" || (u.Scheme != "https" && u.Scheme != "http") {
-		return ""
+		return nil, errors.New(s.tr("API 地址无效", "Invalid API URL"))
 	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	if host == "deepseek.com" || strings.HasSuffix(host, ".deepseek.com") {
+		path := strings.ToLower(strings.Trim(u.Path, "/"))
+		if host != "api.deepseek.com" || u.Scheme != "https" || path == "api_keys" || strings.HasPrefix(path, "api_keys/") {
+			return nil, errors.New(s.tr("请填写 https://api.deepseek.com，密钥管理页不能用于翻译。", "Use https://api.deepseek.com. The key management page cannot translate messages."))
+		}
+	}
+	// Keep custom prefixes and query strings on compatible providers.
 	path := strings.TrimRight(u.EscapedPath(), "/")
 	if !strings.HasSuffix(strings.ToLower(path), "/chat/completions") {
 		path += "/chat/completions"
 	}
 	u.Path, _ = url.PathUnescape(path)
 	u.RawPath = path
-	return u.String()
+	return u, nil
 }
 
 var cloudHTTP = &http.Client{
@@ -53,7 +61,7 @@ func (cfg APIOptions) officialDeepSeek() bool {
 		return true
 	}
 	u, err := url.Parse(base)
-	return err == nil && strings.EqualFold(u.Hostname(), "api.deepseek.com")
+	return err == nil && strings.EqualFold(strings.TrimSuffix(u.Hostname(), "."), "api.deepseek.com")
 }
 
 func (cfg APIOptions) requiresOCR() bool {
@@ -89,13 +97,16 @@ func cloudTextMessages(s Settings, text string, input bool) []map[string]any {
 
 func (b *Backend) cloud(ctx context.Context, messages []map[string]any) (string, error) {
 	cfg := b.settings.API
+	endpoint, err := b.settings.cloudURL()
+	if err != nil {
+		return "", err
+	}
 	key := strings.TrimSpace(decodeAPIKey(cfg.APIKeyProtected))
 	if key == "" {
 		return "", errors.New(b.localize("请先在「翻译引擎」中保存 API Key", "Add your API Key under Translation engine and save."))
 	}
-	endpoint := cfg.endpoint()
-	if endpoint == "" {
-		return "", errors.New(b.localize("API 地址无效", "Invalid API URL"))
+	if len(key) >= 7 && strings.EqualFold(key[:7], "Bearer ") {
+		return "", errors.New(b.localize("API Key 只需填写密钥本身，请去掉 Bearer 前缀", "Enter the API key without the Bearer prefix"))
 	}
 	params := map[string]any{
 		"model": strings.TrimSpace(cfg.Model), "messages": messages,
@@ -115,6 +126,9 @@ func (b *Backend) cloud(ctx context.Context, messages []map[string]any) (string,
 		timeout = 90 * time.Second
 	}
 	perform := func() (string, bool, error) {
+		if until := cloudLimits.until(endpoint); !until.IsZero() {
+			return "", false, b.rateError(until)
+		}
 		attempt, release := context.WithTimeout(ctx, timeout)
 		defer release()
 		return b.sendCloud(attempt, endpoint, key, payload)
@@ -144,22 +158,22 @@ func (b *Backend) cloudStatusError(code int) error {
 	switch code {
 	case http.StatusBadRequest, http.StatusUnprocessableEntity:
 		msg = t("请核对模型名称、输入类型和请求参数", "Check the model name, input type and parameters")
-	case http.StatusUnauthorized, http.StatusForbidden:
+	case http.StatusUnauthorized:
+		msg = t("认证失败，请核对 API 地址并重新粘贴完整密钥", "Authentication failed. Check the API URL and paste the full key again")
+	case http.StatusForbidden:
 		msg = t("请检查 API Key 和模型权限", "Check your API key and model permissions")
 	case http.StatusPaymentRequired:
 		msg = t("账户余额不足", "Insufficient account balance")
 	case http.StatusNotFound:
 		msg = t("请核对 API 地址和模型名称", "Check the API URL and model name")
-	case http.StatusTooManyRequests:
-		msg = t("请求过于频繁，请稍后再试", "Rate limit reached, try again later")
 	default:
 		msg = t("请求失败，请检查服务状态", "Request failed, check provider status")
 	}
 	return fmt.Errorf("API HTTP %d · %s", code, msg)
 }
 
-func (b *Backend) sendCloud(ctx context.Context, url, key string, body []byte) (string, bool, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+func (b *Backend) sendCloud(ctx context.Context, endpoint *url.URL, key string, body []byte) (string, bool, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint.String(), bytes.NewReader(body))
 	if err != nil {
 		return "", false, errors.New(b.localize("API 地址无效", "Invalid API URL"))
 	}
@@ -185,8 +199,12 @@ func (b *Backend) sendCloud(ctx context.Context, url, key string, body []byte) (
 		return "", !sent.Load() && !errors.As(err, &dns), errors.New(b.localize("无法连接云端 API，请检查地址和网络", "Cannot reach the cloud API. Check the URL and connection."))
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusTooManyRequests {
+		until := cloudLimits.pause(endpoint, resp.Header.Get("Retry-After"))
+		return "", false, b.rateError(until)
+	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", resp.StatusCode == 429 || resp.StatusCode >= 500, b.cloudStatusError(resp.StatusCode)
+		return "", resp.StatusCode >= 500, b.cloudStatusError(resp.StatusCode)
 	}
 	var reply struct {
 		Choices []struct {

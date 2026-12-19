@@ -237,7 +237,7 @@ func (w *inputBox) show(a *desktop) {
 		win.GetWindowThreadProcessId(w.target, &w.pid)
 		w.anim = a.nativeMotion()
 		w.hint(a.s)
-		h := createWindow(appName+a.s.tr(" · 输入翻译", " · Translate a message"), win.WS_POPUP|win.WS_CLIPCHILDREN, win.WS_EX_TOPMOST|win.WS_EX_TOOLWINDOW|win.WS_EX_LAYERED, 0)
+		h := createWindow(windowTitle(a.s.tr("输入翻译", "Translate a message")), win.WS_POPUP|win.WS_CLIPCHILDREN, win.WS_EX_TOPMOST|win.WS_EX_TOOLWINDOW|win.WS_EX_LAYERED, 0)
 		w.window = h
 		var pt win.POINT
 		win.GetCursorPos(&pt)

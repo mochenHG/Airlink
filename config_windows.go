@@ -47,7 +47,7 @@ func defaultHotkeys() HotkeyOptions {
 
 func baseSettings() Settings {
 	return Settings{
-		UI:         UIOptions{Language: "zh", Animations: true, AccentColor: "#D9353A", BgColor: "#F2F5F8", WallpaperOpacity: .8},
+		UI:         UIOptions{Language: "zh", Animations: true, AutoUpdate: true, AccentColor: "#D9353A", BgColor: "#F2F5F8", WallpaperOpacity: .8},
 		API:        APIOptions{BaseURL: defaultCloudURL, Model: "deepseek-flash", Detail: "high", MaxTokens: 2048, Temperature: 0.2, TimeoutSeconds: 90},
 		Local:      LocalOptions{Enabled: true, Port: 19911, ContextSize: 2048},
 		WarThunder: WarThunderOptions{true, "http://127.0.0.1:8111", true, true, true, 6},

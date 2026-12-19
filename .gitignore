@@ -5,6 +5,7 @@
 /WebView2/
 /profile/
 /wallpapers/
+/.airlink-update-*/
 *.gguf
 *.part
 *.log
@@ -12,6 +13,8 @@
 .env.*
 *.pem
 *.key
+*.dpapi
+*.seed
 *.pfx
 
 # Build and verification output

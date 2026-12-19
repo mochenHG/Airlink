@@ -145,7 +145,8 @@ func TestCustomEndpointAndGlossary(t *testing.T) {
 		"https://user@example.invalid/":                                 "", "/relative": "", "file:///bad": "",
 	} {
 		s.API.BaseURL = raw
-		if s.API.endpoint() != want || s.API.officialDeepSeek() {
+		endpoint, err := s.cloudURL()
+		if (err == nil) != (want != "") || (err == nil && endpoint.String() != want) || s.API.officialDeepSeek() {
 			t.Fatalf("bad route %q", raw)
 		}
 	}

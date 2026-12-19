@@ -1,4 +1,4 @@
-# 空频 Airlink
+# 空频 Airlink v2.0.8
 
 **按 F5 看懂队友在说什么，按 F8 把中文翻译成外语再回复。**
 
@@ -11,11 +11,17 @@
 
 ## 第一次使用
 
-1. 在仓库的 **Releases** 下载 `Airlink-v2.0.7-windows-x64.zip`，解压到有写入权限的文件夹，运行 `空频 Airlink.exe`。需要 Windows x64 和 Microsoft Edge WebView2 运行时。
+1. 在 [Releases](https://github.com/mochenHG/Airlink/releases/tag/v2.0.8) 下载 `Airlink-windows-x64-v2.0.8.zip`，解压到有写入权限的文件夹，运行 `空频 Airlink v2.0.8.exe`。需要 Windows x64 和 Microsoft Edge WebView2 运行时。
 2. 首页选「本地离线」，进入「设置 → 本地资源」，点击「下载 / 继续下载」。首次下载需要联网，翻译模型约 1.13 GB。看到「本地资源已就绪」后即可离线翻译。
 3. 进入对局，等聊天里有新消息后按 **F5**。再次按下即可收起。按 **F8** 输入要回复的内容，按 Enter 翻译。两个快捷键都可以在首页修改。
 
 ![空频暗色首页，翻译引擎、翻译时机和热键可直接设置](docs/images/home-dark.png)
+
+### 从 v2.0.7 升级
+
+首次升级请先从托盘退出旧版，把新版解压到原目录，保留 `local` 文件夹。启动 `空频 Airlink v2.0.8.exe` 后，原有设置和模型可继续使用。若用快捷方式启动，请检查它指向的版本。
+
+从 v2.0.8 起，「设置 → 界面 → 自动更新」默认开启。空频会联网检查 GitHub 正式版，验证签名和文件校验值，等界面收起、翻译空闲后自动重启。需要完全离线运行时可关闭并保存。详见[更新与云端排错](docs/GUIDE.md#更新与云端排错)。
 
 ### 什么时候翻译？
 

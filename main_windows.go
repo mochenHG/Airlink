@@ -16,6 +16,7 @@ import (
 
 	"github.com/lxn/win"
 	"golang.org/x/sys/windows"
+	"wt-overlay/internal/release"
 )
 
 var user32 = windows.NewLazySystemDLL("user32.dll")
@@ -64,7 +65,11 @@ func createWindow(name string, style, ex uint32, parent win.HWND) win.HWND {
 	return h
 }
 
-const appName = "空频 Airlink"
+const appName = release.Product + " v" + release.Version
+
+func windowTitle(label string) string {
+	return release.Product + " " + label + " v" + release.Version
+}
 
 // Keep the singleton identifiers stable across upgrades.
 const windowClass = "WTOverlay.Go.App.v2"
@@ -76,6 +81,7 @@ const (
 	timerHUD    = 6
 	timerToast  = 7
 	timerInput  = 8
+	timerUpdate = 9
 )
 
 type desktop struct {
@@ -100,6 +106,7 @@ type desktop struct {
 	exitCode    int
 	terminating bool
 	download    context.CancelFunc
+	updates     updateState
 	mu          sync.Mutex
 	jobs        []func()
 }
@@ -109,7 +116,13 @@ var app *desktop
 func main() {
 	runtime.LockOSThread()
 	log.SetFlags(log.Ldate | log.Ltime | log.Lmicroseconds)
-	os.Exit(runApp(os.Args[1:]))
+	code := runApp(os.Args[1:])
+	// runApp releases global hotkeys, model processes and the single-instance
+	// mutex before we hand over to the new executable.
+	if code == 0 && app != nil && app.updates.installing {
+		app.updates.pending.install()
+	}
+	os.Exit(code)
 }
 func runApp(args []string) (result int) {
 	path, local := settingsPaths()
@@ -194,6 +207,10 @@ func runApp(args []string) (result int) {
 		app.addTray()
 		app.bindKeys()
 		app.startEngine(app.backend, nil)
+		if !slices.Contains(args, "--skip-update") {
+			app.scheduleUpdate(12 * time.Second)
+		}
+		app.acknowledgeUpdate(args)
 		if !tray && s.Behavior.ShowStartupWindow && !s.Behavior.StartMinimized {
 			app.openPanel("startup")
 		}
@@ -220,6 +237,7 @@ func (a *desktop) cleanup() {
 	a.terminating = true
 	a.jobs = nil
 	a.mu.Unlock()
+	a.stopUpdates()
 	if a.download != nil {
 		a.download()
 	}
@@ -403,6 +421,8 @@ func wndProc(hwnd win.HWND, msg uint32, wp, lp uintptr) uintptr {
 				a.tickNotice()
 			case timerInput:
 				a.input.tick(a)
+			case timerUpdate:
+				a.checkUpdate()
 			}
 			return 0
 		case 0x02E0:
@@ -411,6 +431,7 @@ func wndProc(hwnd win.HWND, msg uint32, wp, lp uintptr) uintptr {
 			return 0
 		case win.WM_ENDSESSION:
 			if wp != 0 {
+				a.updates.installing = false
 				win.PostQuitMessage(0)
 			}
 		}

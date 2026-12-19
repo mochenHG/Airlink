@@ -238,6 +238,7 @@ func (b *Backend) runChat(changed func()) {
 	var lastID, failures, generation int
 	var connected, polling, working, queued bool
 	var errText string
+	var limited *rateLimitError
 	var recent, finished []ChatLine
 	seen := map[int]bool{}
 	done := map[int]bool{}
@@ -328,9 +329,13 @@ func (b *Backend) runChat(changed func()) {
 			working = false
 			if result.generation == generation {
 				if result.err != nil {
-					for _, m := range recent {
-						if !done[m.ID] {
-							failed[m.ID] = true
+					// Keep unfinished lines eligible after the cooldown. The
+					// 8111 poll itself is local and continues uninterrupted.
+					if !errors.As(result.err, &limited) {
+						for _, m := range recent {
+							if !done[m.ID] {
+								failed[m.ID] = true
+							}
 						}
 					}
 					if connected {
@@ -380,6 +385,16 @@ func (b *Backend) runChat(changed func()) {
 				pollingResults <- chatPoll{messages, err}
 			}(lastID)
 		}
+		if limited != nil {
+			if !time.Now().Before(limited.until) {
+				limited = nil
+				if connected {
+					errText = ""
+				}
+			} else if connected {
+				errText = limited.Error()
+			}
+		}
 		if tick && auto && !request {
 			continue
 		}
@@ -396,7 +411,7 @@ func (b *Backend) runChat(changed func()) {
 				break
 			}
 		}
-		canTranslate := auto || (manualBatch && !polling)
+		canTranslate := limited == nil && (auto || (manualBatch && !polling))
 		if connected && next >= 0 && !working && canTranslate {
 			working = true
 			go func(ctx context.Context, version int, line ChatLine) {
@@ -410,7 +425,7 @@ func (b *Backend) runChat(changed func()) {
 				translations <- chatResult{line, version, err}
 			}(round, generation, recent[next])
 		}
-		pending := (auto || manualBatch) && ((connected && next >= 0) || polling)
+		pending := limited == nil && (auto || manualBatch) && ((connected && next >= 0) || polling)
 		if !pending {
 			manualBatch = false
 		}

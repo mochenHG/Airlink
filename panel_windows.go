@@ -75,9 +75,9 @@ func (a *desktop) sizePage(page string) {
 	label := appName
 	switch page {
 	case "settings":
-		label += a.s.tr(" 设置", " Settings")
+		label = windowTitle(a.s.tr("设置", "Settings"))
 	case "glossary":
-		label += a.s.tr(" 黑话", " Slang")
+		label = windowTitle(a.s.tr("黑话", "Slang"))
 	default:
 		page = "startup"
 	}
@@ -118,6 +118,7 @@ func (a *desktop) initializePage() {
 	p.connected = a.backend.Snapshot().Connected || a.demo
 	p.send(packet{"type": "init", "settings": s, "ready": a.backend.Ready(), "connected": p.connected, "hasKey": hasKey, "page": p.page,
 		"preset": defaultGlossary(), "wallpapers": a.artwork.images, "icon": "data:image/x-icon;base64," + base64.StdEncoding.EncodeToString(iconData)})
+	a.updateStatus()
 }
 func (a *desktop) openPanel(page string) {
 	p := &a.panel
@@ -251,7 +252,12 @@ func (p *controlPanel) result(action string, err error) {
 	if err != nil {
 		message = err.Error()
 	}
-	p.send(packet{"type": "result", "action": action, "error": message})
+	result := packet{"type": "result", "action": action, "error": message}
+	var limit *rateLimitError
+	if errors.As(err, &limit) {
+		result["retryAt"] = limit.until.UnixMilli()
+	}
+	p.send(result)
 }
 
 func (p *controlPanel) cancelTest() {
@@ -286,6 +292,8 @@ func (a *desktop) handle(req request) {
 		}
 	case "hide":
 		a.hidePanel()
+	case "checkUpdate":
+		a.checkUpdate()
 	case "feedback", "profile":
 		// The web UI cannot supply a URL, credentials or message contents.
 		if !a.demo && !win.ShellExecute(a.root, u16("open"), u16(supportLink(req.Action)), nil, nil, win.SW_SHOWNORMAL) {
@@ -334,9 +342,11 @@ func (a *desktop) handle(req request) {
 				return
 			}
 		}
-		if !s.Local.Enabled && s.API.endpoint() == "" {
-			p.result(req.Action, errors.New(s.tr("API 地址无效", "Invalid API URL")))
-			return
+		if !s.Local.Enabled {
+			if _, err := s.cloudURL(); err != nil {
+				p.result(req.Action, err)
+				return
+			}
 		}
 		s.API.APIKeyProtected = a.s.API.APIKeyProtected
 		if req.APIKey != nil {
@@ -374,6 +384,11 @@ func (a *desktop) handle(req request) {
 		}
 		prev := a.s
 		a.s = s
+		if prev.UI.AutoUpdate != s.UI.AutoUpdate {
+			a.stopUpdates()
+			a.scheduleUpdate(time.Second)
+			a.updateStatus()
+		}
 		if prev.UI.DarkMode != s.UI.DarkMode {
 			a.panelTheme(s.UI.DarkMode)
 		}

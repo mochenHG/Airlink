@@ -16,6 +16,7 @@ type UIOptions struct {
 	Language         string  `json:"language"`
 	DarkMode         bool    `json:"darkMode"`
 	Animations       bool    `json:"animations"`
+	AutoUpdate       bool    `json:"autoUpdate"`
 	AccentColor      string  `json:"accentColor"`
 	BgColor          string  `json:"bgColor"`
 	Wallpaper        string  `json:"wallpaper"`
